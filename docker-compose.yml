@@ -3,14 +3,29 @@ services:
         image: directus/directus:11.17.0
         ports:
             - 8055:8055
+        build:
+          context: ./directus
         volumes:
-            - ./database:/directus/database
-            - ./uploads:/directus/uploads
-            - ./extensions:/directus/extensions
+            - ./directus/database:/directus/database
+            - ./directus/uploads:/directus/uploads
+            - ./directus/extensions:/directus/extensions
+        env_file: .env
+
+
+    DB:
+        container_name: cm-DB
+        platform: linux/amd64 #for platform error on Apple M1 chips
+        restart: unless-stopped
+        env_file: .env
+        image: postgis/postgis:14-3.4-alpine
         environment:
-            SECRET: "asdfjçad-as4PO001ed-1234-5678-90ab-cdefghijklmn"
-            DB_CLIENT: "sqlite3"
-            DB_FILENAME: "/directus/database/data.db"
-            WEBSOCKETS_ENABLED: "true"
-            CORS_ENABLED: "true"
-            CORS_ORIGIN: "http://localhost:3000"
+            POSTGRES_USER: ${DB_USER}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+            POSTGRES_DB: ${DB_HOST}
+        volumes:
+            - cm-data:/var/lib/postgresql/data/ #using a volume
+        ports:
+            - 5433:5432
+
+volumes:
+  cm-data:
