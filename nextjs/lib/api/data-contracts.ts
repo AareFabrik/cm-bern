@@ -79,7 +79,7 @@ export interface Files {
    */
   created_on?: string;
   modified_by?: string | Users | null;
-  /** @format date-time */
+  /** @format timestamp */
   modified_on?: string;
   /**
    * Character set of the file.
@@ -318,6 +318,182 @@ export interface XMetadata {
   filter_count?: number;
 }
 
+export interface Activity {
+  /**
+   * Unique identifier for the object.
+   * @example 2
+   */
+  id?: number;
+  /**
+   * Action that was performed.
+   * @example "update"
+   */
+  action?: "create" | "update" | "delete" | "login";
+  /** The user who performed this action. */
+  user?: string | Users | null;
+  /**
+   * When the action happened.
+   * @format date-time
+   * @example "2019-12-05T22:52:09Z"
+   */
+  timestamp?: string;
+  /**
+   * The IP address of the user at the time the action took place.
+   * @example "127.0.0.1"
+   */
+  ip?: string;
+  /**
+   * User agent string of the browser the user used when the action took place.
+   * @example "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_1) AppleWebKit/537.36 (KHTML,like Gecko) Chrome/78.0.3904.108 Safari/537.36"
+   */
+  user_agent?: string;
+  /** Collection identifier in which the item resides. */
+  collection?: string | Collections;
+  /**
+   * Unique identifier for the item the action applied to. This is always a string, even for integer primary keys.
+   * @example "328"
+   */
+  item?: string;
+  /**
+   * Origin of the request when the action took place.
+   * @example "https://directus.io"
+   */
+  origin?: string;
+  revisions?: (number | Revisions)[] | null;
+}
+
+export interface Presets {
+  /**
+   * Unique identifier for this single collection preset.
+   * @example 155
+   */
+  id?: number;
+  /** Name for the bookmark. If this is set, the preset will be considered a bookmark. */
+  bookmark?: string | null;
+  /**
+   * The unique identifier of the user to whom this collection preset applies.
+   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
+   */
+  user?: string | Users | null;
+  /**
+   * The unique identifier of a role in the platform. If `user` is null, this will be used to apply the collection preset or bookmark for all users in the role.
+   * @example "50419801-0f30-8644-2b3c-9bc2d980d0a0"
+   */
+  role?: string | Roles | null;
+  /**
+   * What collection this collection preset is used for.
+   * @example "articles"
+   */
+  collection?: string | Collections;
+  /** Search query. */
+  search?: string | null;
+  /**
+   * Key of the layout that is used.
+   * @example null
+   */
+  layout?: string;
+  /**
+   * Layout query that's saved per layout type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters.
+   * @example {"cards":{"sort":"-published_on"}}
+   */
+  layout_query?: any;
+  /**
+   * Options of the views. The properties in here are controlled by the layout.
+   * @example {"cards":{"icon":"account_circle","title":"{{ first_name }} {{ last_name }}","subtitle":"{{ title }}","size":3}}
+   */
+  layout_options?: any;
+  refresh_interval?: number | null;
+  filter?: any;
+  icon?: string | null;
+  color?: string | null;
+}
+
+export interface Collections {
+  /**
+   * The collection key.
+   * @example "customers"
+   */
+  collection?: string;
+  icon?: string | null;
+  note?: string | null;
+  display_template?: string | null;
+  hidden?: boolean;
+  singleton?: boolean;
+  /** $t:field_options.directus_collections.collection_naming_translations_note */
+  translations?: any;
+  archive_field?: string | null;
+  archive_app_filter?: boolean;
+  archive_value?: string | null;
+  unarchive_value?: string | null;
+  sort_field?: string | null;
+  accountability?: string | null;
+  color?: string | null;
+  item_duplication_fields?: any;
+  sort?: number | null;
+  group?: string | Collections | null;
+  collapse?: string;
+  preview_url?: string | null;
+  versioning?: boolean;
+}
+
+export interface Fields {
+  id?: number;
+  /**
+   * Unique name of the collection this field is in.
+   * @example "about_us"
+   */
+  collection?: string;
+  /**
+   * Unique name of the field. Field name is unique within the collection.
+   * @example "id"
+   */
+  field?: string;
+  special?: string[] | null;
+  interface?: string | null;
+  options?: any;
+  display?: string | null;
+  display_options?: any;
+  readonly?: boolean;
+  hidden?: boolean;
+  sort?: number | null;
+  width?: string | null;
+  translations?: any;
+  note?: string | null;
+  conditions?: any;
+  required?: boolean | null;
+  group?: number | Fields | null;
+  validation?: any;
+  validation_message?: string | null;
+  searchable?: boolean;
+}
+
+export interface Permissions {
+  /**
+   * Unique identifier for the permission.
+   * @example 1
+   */
+  id?: number;
+  /**
+   * What collection this permission applies to.
+   * @example "customers"
+   */
+  collection?: string;
+  /**
+   * What action this permission applies to.
+   * @example "create"
+   */
+  action?: "create" | "read" | "update" | "delete";
+  /** JSON structure containing the permissions checks for this permission. */
+  permissions?: object | null;
+  /** JSON structure containing the validation checks for this permission. */
+  validation?: object | null;
+  /** JSON structure containing the preset value for created/updated items. */
+  presets?: object | null;
+  /** CSV of fields that the user is allowed to interact with. */
+  fields?: string[] | null;
+  policy?: any;
+}
+
 export interface Relations {
   /**
    * Unique identifier for the relation.
@@ -353,153 +529,6 @@ export interface Relations {
   junction_field?: string | null;
   sort_field?: string | null;
   one_deselect_action?: string;
-}
-
-export interface Fields {
-  id?: number;
-  /**
-   * Unique name of the collection this field is in.
-   * @example "about_us"
-   */
-  collection?: string;
-  /**
-   * Unique name of the field. Field name is unique within the collection.
-   * @example "id"
-   */
-  field?: string;
-  special?: string[] | null;
-  interface?: string | null;
-  options?: any;
-  display?: string | null;
-  display_options?: any;
-  readonly?: boolean;
-  hidden?: boolean;
-  sort?: number | null;
-  width?: string | null;
-  translations?: any;
-  note?: string | null;
-  conditions?: any;
-  required?: boolean | null;
-  group?: number | Fields | null;
-  validation?: any;
-  validation_message?: string | null;
-  searchable?: boolean;
-}
-
-export interface Operations {
-  /**
-   * Unique identifier for the operation.
-   * @example "2f24211d-d928-469a-aea3-3c8f53d4e426"
-   */
-  id?: string;
-  /**
-   * The name of the operation.
-   * @example "Log to Console"
-   */
-  name?: string;
-  /**
-   * Key for the operation. Must be unique within a given flow.
-   * @example "log_console"
-   */
-  key?: string;
-  /**
-   * Type of operation. One of `log`, `mail`, `notification`, `create`, `read`, `request`, `sleep`, `transform`, `trigger`, `condition`, or any type of custom operation extensions.
-   * @example "log"
-   */
-  type?: string;
-  /**
-   * Position of the operation on the X axis within the flow workspace.
-   * @example 12
-   */
-  position_x?: number;
-  /**
-   * Position of the operation on the Y axis within the flow workspace.
-   * @example 12
-   */
-  position_y?: number;
-  /**
-   * Options depending on the type of the operation.
-   * @example null
-   */
-  options?: object | null;
-  /**
-   * The operation triggered when the current operation succeeds (or `then` logic of a condition operation).
-   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
-   */
-  resolve?: string | Operations;
-  /**
-   * The operation triggered when the current operation fails (or `otherwise` logic of a condition operation).
-   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
-   */
-  reject?: string | Operations;
-  flow?: string | Flows;
-  /**
-   * Timestamp in ISO8601 when the operation was created.
-   * @format date-time
-   * @example "2022-05-11T13:14:52Z"
-   */
-  date_created?: string | null;
-  /**
-   * The user who created the operation.
-   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
-   */
-  user_created?: string | Users;
-}
-
-export interface Versions {
-  /**
-   * Primary key of the Content Version.
-   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
-   */
-  id?: string;
-  /**
-   * Key of the Content Version, used as the value for the "version" query parameter.
-   * @example "draft"
-   */
-  key?: string;
-  /**
-   * Descriptive name of the Content Version.
-   * @example "My Draft"
-   */
-  name?: string;
-  /**
-   * Name of the collection the Content Version is created on.
-   * @example "articles"
-   */
-  collection?: string | Collections;
-  /**
-   * The item the Content Version is created on.
-   * @example "168"
-   */
-  item?: string;
-  hash?: string | null;
-  /**
-   * When the Content Version was created.
-   * @format date-time
-   * @example "2022-05-11T13:14:52Z"
-   */
-  date_created?: string | null;
-  /**
-   * When the Content Version was last updated.
-   * @format date-time
-   * @example "2022-05-11T13:14:53Z"
-   */
-  date_updated?: string | null;
-  /**
-   * User that created the Content Version.
-   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
-   */
-  user_created?: string | Users;
-  /**
-   * User that last updated the Content Version.
-   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
-   */
-  user_updated?: string | Users;
-  /**
-   * The current changes compared to the main version of the item.
-   * @example {"my_field":"Updated Value"}
-   */
-  delta?: object;
 }
 
 export interface Revisions {
@@ -543,74 +572,6 @@ export interface Revisions {
    * @example "draft"
    */
   version?: string | Versions;
-}
-
-export interface Extensions {
-  enabled?: boolean;
-  /** @format uuid */
-  id?: string;
-  folder?: string;
-  source?: string;
-  /**
-   * Name of the bundle the extension is in.
-   * @example "directus-extension-my-bundle"
-   */
-  bundle?: string | null;
-}
-
-export interface Permissions {
-  /**
-   * Unique identifier for the permission.
-   * @example 1
-   */
-  id?: number;
-  /**
-   * What collection this permission applies to.
-   * @example "customers"
-   */
-  collection?: string;
-  /**
-   * What action this permission applies to.
-   * @example "create"
-   */
-  action?: "create" | "read" | "update" | "delete";
-  /** JSON structure containing the permissions checks for this permission. */
-  permissions?: object | null;
-  /** JSON structure containing the validation checks for this permission. */
-  validation?: object | null;
-  /** JSON structure containing the preset value for created/updated items. */
-  presets?: object | null;
-  /** CSV of fields that the user is allowed to interact with. */
-  fields?: string[] | null;
-  policy?: any;
-}
-
-export interface Collections {
-  /**
-   * The collection key.
-   * @example "customers"
-   */
-  collection?: string;
-  icon?: string | null;
-  note?: string | null;
-  display_template?: string | null;
-  hidden?: boolean;
-  singleton?: boolean;
-  /** $t:field_options.directus_collections.collection_naming_translations_note */
-  translations?: any;
-  archive_field?: string | null;
-  archive_app_filter?: boolean;
-  archive_value?: string | null;
-  unarchive_value?: string | null;
-  sort_field?: string | null;
-  accountability?: string | null;
-  color?: string | null;
-  item_duplication_fields?: any;
-  sort?: number | null;
-  group?: string | Collections | null;
-  collapse?: string;
-  preview_url?: string | null;
-  versioning?: boolean;
 }
 
 export interface Flows {
@@ -675,50 +636,133 @@ export interface Flows {
   operations?: (string | Operations)[] | null;
 }
 
-export interface Presets {
+export interface Operations {
   /**
-   * Unique identifier for this single collection preset.
-   * @example 155
+   * Unique identifier for the operation.
+   * @example "2f24211d-d928-469a-aea3-3c8f53d4e426"
    */
-  id?: number;
-  /** Name for the bookmark. If this is set, the preset will be considered a bookmark. */
-  bookmark?: string | null;
+  id?: string;
   /**
-   * The unique identifier of the user to whom this collection preset applies.
+   * The name of the operation.
+   * @example "Log to Console"
+   */
+  name?: string;
+  /**
+   * Key for the operation. Must be unique within a given flow.
+   * @example "log_console"
+   */
+  key?: string;
+  /**
+   * Type of operation. One of `log`, `mail`, `notification`, `create`, `read`, `request`, `sleep`, `transform`, `trigger`, `condition`, or any type of custom operation extensions.
+   * @example "log"
+   */
+  type?: string;
+  /**
+   * Position of the operation on the X axis within the flow workspace.
+   * @example 12
+   */
+  position_x?: number;
+  /**
+   * Position of the operation on the Y axis within the flow workspace.
+   * @example 12
+   */
+  position_y?: number;
+  /**
+   * Options depending on the type of the operation.
+   * @example null
+   */
+  options?: object | null;
+  /**
+   * The operation triggered when the current operation succeeds (or `then` logic of a condition operation).
    * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
    */
-  user?: string | Users | null;
+  resolve?: string | Operations;
   /**
-   * The unique identifier of a role in the platform. If `user` is null, this will be used to apply the collection preset or bookmark for all users in the role.
-   * @example "50419801-0f30-8644-2b3c-9bc2d980d0a0"
+   * The operation triggered when the current operation fails (or `otherwise` logic of a condition operation).
+   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
    */
-  role?: string | Roles | null;
+  reject?: string | Operations;
+  flow?: string | Flows;
   /**
-   * What collection this collection preset is used for.
+   * Timestamp in ISO8601 when the operation was created.
+   * @format date-time
+   * @example "2022-05-11T13:14:52Z"
+   */
+  date_created?: string | null;
+  /**
+   * The user who created the operation.
+   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
+   */
+  user_created?: string | Users;
+}
+
+export interface Extensions {
+  enabled?: boolean;
+  /** @format uuid */
+  id?: string;
+  folder?: string;
+  source?: string;
+  /**
+   * Name of the bundle the extension is in.
+   * @example "directus-extension-my-bundle"
+   */
+  bundle?: string | null;
+}
+
+export interface Versions {
+  /**
+   * Primary key of the Content Version.
+   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
+   */
+  id?: string;
+  /**
+   * Key of the Content Version, used as the value for the "version" query parameter.
+   * @example "draft"
+   */
+  key?: string;
+  /**
+   * Descriptive name of the Content Version.
+   * @example "My Draft"
+   */
+  name?: string;
+  /**
+   * Name of the collection the Content Version is created on.
    * @example "articles"
    */
   collection?: string | Collections;
-  /** Search query. */
-  search?: string | null;
   /**
-   * Key of the layout that is used.
-   * @example null
+   * The item the Content Version is created on.
+   * @example "168"
    */
-  layout?: string;
+  item?: string;
+  hash?: string | null;
   /**
-   * Layout query that's saved per layout type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters.
-   * @example {"cards":{"sort":"-published_on"}}
+   * When the Content Version was created.
+   * @format date-time
+   * @example "2022-05-11T13:14:52Z"
    */
-  layout_query?: any;
+  date_created?: string | null;
   /**
-   * Options of the views. The properties in here are controlled by the layout.
-   * @example {"cards":{"icon":"account_circle","title":"{{ first_name }} {{ last_name }}","subtitle":"{{ title }}","size":3}}
+   * When the Content Version was last updated.
+   * @format date-time
+   * @example "2022-05-11T13:14:53Z"
    */
-  layout_options?: any;
-  refresh_interval?: number | null;
-  filter?: any;
-  icon?: string | null;
-  color?: string | null;
+  date_updated?: string | null;
+  /**
+   * User that created the Content Version.
+   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
+   */
+  user_created?: string | Users;
+  /**
+   * User that last updated the Content Version.
+   * @example "63716273-0f29-4648-8a2a-2af2948f6f78"
+   */
+  user_updated?: string | Users;
+  /**
+   * The current changes compared to the main version of the item.
+   * @example {"my_field":"Updated Value"}
+   */
+  delta?: object;
 }
 
 export interface Comments {
@@ -764,50 +808,6 @@ export interface Comments {
    * @example "81dfa7e0-56d2-471f-b96a-1cf8a62bdf28"
    */
   user_updated?: string | Users;
-}
-
-export interface Activity {
-  /**
-   * Unique identifier for the object.
-   * @example 2
-   */
-  id?: number;
-  /**
-   * Action that was performed.
-   * @example "update"
-   */
-  action?: "create" | "update" | "delete" | "login";
-  /** The user who performed this action. */
-  user?: string | Users | null;
-  /**
-   * When the action happened.
-   * @format date-time
-   * @example "2019-12-05T22:52:09Z"
-   */
-  timestamp?: string;
-  /**
-   * The IP address of the user at the time the action took place.
-   * @example "127.0.0.1"
-   */
-  ip?: string;
-  /**
-   * User agent string of the browser the user used when the action took place.
-   * @example "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_1) AppleWebKit/537.36 (KHTML,like Gecko) Chrome/78.0.3904.108 Safari/537.36"
-   */
-  user_agent?: string;
-  /** Collection identifier in which the item resides. */
-  collection?: string | Collections;
-  /**
-   * Unique identifier for the item the action applied to. This is always a string, even for integer primary keys.
-   * @example "328"
-   */
-  item?: string;
-  /**
-   * Origin of the request when the action took place.
-   * @example "https://directus.io"
-   */
-  origin?: string;
-  revisions?: (number | Revisions)[] | null;
 }
 
 export interface Settings {
@@ -929,6 +929,7 @@ export interface Settings {
   /** $t:fields.directus_settings.public_registration_email_filter_note */
   public_registration_email_filter?: any;
   visual_editor_urls?: any;
+  /** @format uuid */
   project_id?: string | null;
   /** $t:fields.directus_settings.mcp_enabled_note */
   mcp_enabled?: boolean;
@@ -962,15 +963,39 @@ export interface Settings {
   collaborative_editing_enabled?: boolean;
 }
 
-export interface ItemsTest {
+export interface ItemsCriticalMapsFiles {
+  id?: number;
+  critical_maps_id?: number | ItemsCriticalMaps | null;
+  directus_files_id?: string | Files | null;
+}
+
+export interface ItemsRawLocation {
+  id?: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  raw_track?: number | ItemsRawTrack | null;
+  timestamp?: number | null;
+}
+
+export interface ItemsCriticalMaps {
   id?: number;
   status?: string;
-  user_created?: string | Users | null;
+  tracks?: object | null;
+  title?: string | null;
+  number_of_participants?: number | null;
   /** @format timestamp */
-  date_created?: string | null;
-  user_updated?: string | Users | null;
-  /** @format timestamp */
-  date_updated?: string | null;
+  timestamp?: string | null;
+  weather?: string | null;
+  text?: string | null;
+  files?: (number | ItemsCriticalMapsFiles)[] | null;
+  raw_tracks?: (number | ItemsRawTrack)[] | null;
+}
+
+export interface ItemsRawTrack {
+  id?: number;
+  device?: string | null;
+  critical_maps?: number | ItemsCriticalMaps | null;
+  raw_locations?: (number | ItemsRawLocation)[] | null;
 }
 
 export interface GetAssetParams {
@@ -1345,7 +1370,7 @@ export interface DeleteFolderParams {
 
 export type DeleteFolderData = any;
 
-export interface GetRelationsParams {
+export interface GetUsersParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -1360,137 +1385,28 @@ export interface GetRelationsParams {
   filter?: object;
   /** Filter by items that contain the given search query in one of their fields. */
   search?: string;
-  /** Cursor for use in pagination. Often used in combination with limit. */
-  page?: number;
 }
 
-export interface GetRelationsData {
-  data?: Relations[];
-}
-
-export interface CreateRelationPayload {
-  /**
-   * Collection that has the field that holds the foreign key.
-   * @example "articles"
-   */
-  collection_many?: string;
-  /**
-   * Collection on the _one_ side of the relationship.
-   * @example "authors"
-   */
-  collection_one?: string;
-  /**
-   * Foreign key. Field that holds the primary key of the related collection.
-   * @example "author"
-   */
-  field_many?: string;
-  /**
-   * Alias column that serves as the _one_ side of the relationship.
-   * @example "books"
-   */
-  field_one?: string;
-  /** Field on the junction table that holds the primary key of the related collection. */
-  junction_field?: string;
-}
-
-export interface CreateRelationParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-}
-
-export interface CreateRelationData {
-  data?: Relations;
-}
-
-export interface GetRelationParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** Index */
-  id: number;
-}
-
-export interface GetRelationData {
-  data?: Relations;
-}
-
-export interface UpdateRelationPayload {
-  /** Collection that has the field that holds the foreign key. */
-  collection_many?: string;
-  /** Collection on the _one_ side of the relationship. */
-  collection_one?: string;
-  /** Foreign key. Field that holds the primary key of the related collection. */
-  field_many?: string;
-  /**
-   * Alias column that serves as the _one_ side of the relationship.
-   * @example "books"
-   */
-  field_one?: string;
-  /** Field on the junction table that holds the primary key of the related collection. */
-  junction_field?: string;
-}
-
-export interface UpdateRelationParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** Index */
-  id: number;
-}
-
-export interface UpdateRelationData {
-  data?: Relations;
-}
-
-export interface DeleteRelationParams {
-  /** Index */
-  id: number;
-}
-
-export type DeleteRelationData = any;
-
-export interface GetFilesParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
-  /** What metadata to return in the response. */
-  meta?: string;
-}
-
-export interface GetFilesData {
-  data?: Files[];
+export interface GetUsersData {
+  data?: Users[];
   meta?: XMetadata;
 }
 
-export interface CreateFilePayload {
-  data?: string;
+export interface CreateUserParams {
+  /** What metadata to return in the response. */
+  meta?: string;
 }
 
-export interface CreateFileData {
-  data?: Files;
+export interface CreateUserData {
+  data?: Users;
 }
 
-export interface UpdateFilesPayload {
-  data?: {
-    data?: string;
-  };
+export interface UpdateUsersPayload {
+  data?: Users;
   keys?: string[];
 }
 
-export interface UpdateFilesParams {
+export interface UpdateUsersParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -1507,14 +1423,14 @@ export interface UpdateFilesParams {
   search?: string;
 }
 
-export interface UpdateFilesData {
-  data?: Files[];
+export interface UpdateUsersData {
+  data?: Users[];
   meta?: XMetadata;
 }
 
-export type DeleteFilesData = any;
+export type DeleteUsersData = any;
 
-export interface GetFileParams {
+export interface GetUserParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -1526,59 +1442,513 @@ export interface GetFileParams {
   id: string;
 }
 
-export interface GetFileData {
-  data?: Files;
+export interface GetUserData {
+  data?: Users;
 }
 
-export interface UpdateFilePayload {
+export interface UpdateUserParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
   /**
-   * Title for the file. Is extracted from the filename on upload, but can be edited by the user.
-   * @example "User Avatar"
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
+}
+
+export interface UpdateUserData {
+  data?: object;
+}
+
+export interface DeleteUserParams {
+  /**
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
+}
+
+export type DeleteUserData = any;
+
+export interface InvitePayload {
+  /** Email address or array of email addresses of the to-be-invited user(s). */
+  email?: string;
+}
+
+export interface InviteData {
+  data?: Users;
+}
+
+export interface AcceptInvitePayload {
+  /**
+   * Accept invite token.
+   * @example "eyJh...KmUk"
+   */
+  token?: string;
+  /**
+   * Password of the user.
+   * @format password
+   * @example "d1r3ctu5"
+   */
+  password?: string;
+}
+
+export interface AcceptInviteData {
+  data?: Users;
+}
+
+export interface GetMeParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface GetMeData {
+  data?: Users;
+}
+
+export interface UpdateMeData {
+  data?: Users;
+}
+
+export interface UpdateLastUsedPageMePayload {
+  /** Path of the page you used last. */
+  last_page?: string;
+}
+
+export type UpdateLastUsedPageMeData = any;
+
+export type MeTfaEnableData = any;
+
+export type MeTfaDisableData = any;
+
+export interface GetActivitiesParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface GetActivitiesData {
+  data?: Activity[];
+  meta?: XMetadata;
+}
+
+export interface GetActivityParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index */
+  id: number;
+}
+
+export interface GetActivityData {
+  data?: Activity;
+}
+
+export interface GetPresetsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** Cursor for use in pagination. Often used in combination with limit. */
+  page?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface GetPresetsData {
+  data?: Presets[];
+  meta?: XMetadata;
+}
+
+export interface CreatePresetPayload {
+  /**
+   * What collection this collection preset is used for.
+   * @example "articles"
+   */
+  collection: string;
+  /**
+   * Name for the bookmark. If this is set, the collection preset will be considered to be a bookmark.
+   * @example "Highly rated articles"
    */
   title?: string;
-  /** Preferred filename when file is downloaded. */
-  filename_download?: string;
-  /** Description for the file. */
-  description?: string | null;
   /**
-   * Virtual folder where this file resides in.
+   * The unique identifier of a role in the platform. If user is null, this will be used to apply the collection preset or bookmark for all users in the role.
    * @example null
    */
-  folder?: string | Folders | null;
-  /** Tags for the file. Is automatically populated based on Exif data for images. */
-  tags?: string[] | null;
-  /**
-   * File contents.
-   * @format binary
-   */
-  file: any;
+  role?: string;
+  /** What the user searched for in search/filter in the header bar. */
+  search?: string;
+  filters?: {
+    /** @example "aHKLAakdVghzD" */
+    key?: string;
+    /** @example "rating" */
+    field?: string;
+    /** @example "gte" */
+    operator?: string;
+    /** @example 4.5 */
+    value?: number;
+  }[];
+  /** Name of the view type that is used. */
+  layout?: string;
+  /** Layout query that's saved per layout type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters. */
+  layout_query?: string;
+  /** Options of the views. The properties in here are controlled by the layout. */
+  layout_options?: string;
 }
 
-export interface UpdateFileParams {
+export interface CreatePresetParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
   meta?: string;
+}
+
+export interface CreatePresetData {
+  data?: Presets;
+}
+
+export interface UpdatePresetsPayload {
+  keys?: string[];
+  data?: {
+    /**
+     * What collection this collection preset is used for.
+     * @example "articles"
+     */
+    collection: string;
+    /**
+     * Name for the bookmark. If this is set, the collection preset will be considered to be a bookmark.
+     * @example "Highly rated articles"
+     */
+    title?: string;
+    /**
+     * The unique identifier of a role in the platform. If user is null, this will be used to apply the collection preset or bookmark for all users in the role.
+     * @example null
+     */
+    role?: string;
+    /** What the user searched for in search/filter in the header bar. */
+    search?: string;
+    filters?: {
+      /** @example "aHKLAakdVghzD" */
+      key?: string;
+      /** @example "rating" */
+      field?: string;
+      /** @example "gte" */
+      operator?: string;
+      /** @example 4.5 */
+      value?: number;
+    }[];
+    /** Name of the view type that is used. */
+    layout?: string;
+    /** Layout query that's saved per layout type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters. */
+    layout_query?: string;
+    /** Options of the views. The properties in here are controlled by the layout. */
+    layout_options?: string;
+  };
+}
+
+export interface UpdatePresetsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface UpdatePresetsData {
+  data?: Presets[];
+  meta?: XMetadata;
+}
+
+export type DeletePresetsData = any;
+
+export interface GetPresetParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index */
+  id: number;
+}
+
+export interface GetPresetData {
+  data?: Presets;
+}
+
+export interface UpdatePresetPayload {
   /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   * What collection this collection preset is used for.
+   * @example "articles"
    */
+  collection: string;
+  /**
+   * Name for the bookmark. If this is set, the collection preset will be considered to be a bookmark.
+   * @example "Highly rated articles"
+   */
+  title?: string;
+  /** The unique identifier of a role in the platform. If user is null, this will be used to apply the collection preset or bookmark for all users in the role. */
+  role?: number;
+  /** What the user searched for in search/filter in the header bar. */
+  search_query?: string;
+  filters?: {
+    /** @example "rating" */
+    field?: string;
+    /** @example "gte" */
+    operator?: string;
+    /** @example 4.5 */
+    value?: number;
+  }[];
+  /** Name of the view type that is used. Defaults to tabular. */
+  view_type?: string;
+  /** View query that's saved per view type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters. */
+  view_query?: string;
+  /** Options of the views. The properties in here are controlled by the layout. */
+  view_options?: string;
+  /** Key value pair of language-translation. Can be used to translate the bookmark title in multiple languages. */
+  translation?: object;
+}
+
+export interface UpdatePresetParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index */
+  id: number;
+}
+
+export interface UpdatePresetData {
+  data?: Presets;
+}
+
+export interface DeletePresetParams {
+  /** Index */
+  id: number;
+}
+
+export type DeletePresetData = any;
+
+export interface GetCollectionsParams {
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface GetCollectionsData {
+  data?: Collections[];
+}
+
+export interface CreateCollectionPayload {
+  /**
+   * Unique name of the collection.
+   * @example "my_collection"
+   */
+  collection: string;
+  /** The fields contained in this collection. See the fields reference for more information. Each individual field requires field, type, and interface to be provided. */
+  fields: object[];
+  /**
+   * Name of a Google Material Design Icon that's assigned to this collection.
+   * @example "people"
+   */
+  icon?: string | null;
+  /**
+   * A note describing the collection.
+   * @example null
+   */
+  note?: string | null;
+  /**
+   * Text representation of how items from this collection are shown across the system.
+   * @example null
+   */
+  display_template?: string | null;
+  /**
+   * Whether or not the collection is hidden from the navigation in the admin app.
+   * @example false
+   */
+  hidden?: boolean;
+  /**
+   * Whether or not the collection is treated as a single object.
+   * @example false
+   */
+  singleton?: boolean;
+  /**
+   * Key value pairs of how to show this collection's name in different languages in the admin app.
+   * @example null
+   */
+  translation?: string | null;
+  /**
+   * Whether or not Content Versioning is enabled for this collection.
+   * @example false
+   */
+  versioning?: boolean;
+  /**
+   * What field holds the archive value.
+   * @example null
+   */
+  archive_field?: string | null;
+  /**
+   * What value to use for "archived" items.
+   * @example null
+   */
+  archive_app_filter?: string | null;
+  /**
+   * What value to use to "unarchive" items.
+   * @example null
+   */
+  archive_value?: string | null;
+  /**
+   * Whether or not to show the "archived" filter.
+   * @example null
+   */
+  unarchive_value?: string | null;
+  /**
+   * The sort field in the collection.
+   * @example null
+   */
+  sort_field?: string | null;
+}
+
+export interface CreateCollectionParams {
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface CreateCollectionData {
+  data?: Collections;
+}
+
+export interface GetCollectionParams {
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Unique identifier of the collection. */
   id: string;
 }
 
-export interface UpdateFileData {
-  data?: Files;
+export interface GetCollectionData {
+  data?: Collections;
 }
 
-export interface DeleteFileParams {
-  /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
-   */
+export interface UpdateCollectionPayload {
+  /** Metadata of the collection. */
+  meta?: {
+    /**
+     * Name of a Google Material Design Icon that's assigned to this collection.
+     * @example "people"
+     */
+    icon?: string | null;
+    /**
+     * Choose the color for the icon assigned to this collection.
+     * @example "#6644ff"
+     */
+    color?: string | null;
+    /**
+     * A note describing the collection.
+     * @example null
+     */
+    note?: string | null;
+    /**
+     * Text representation of how items from this collection are shown across the system.
+     * @example null
+     */
+    display_template?: string | null;
+    /**
+     * Whether or not the collection is hidden from the navigation in the admin app.
+     * @example false
+     */
+    hidden?: boolean;
+    /**
+     * Whether or not the collection is treated as a single object.
+     * @example false
+     */
+    singleton?: boolean;
+    /**
+     * Key value pairs of how to show this collection's name in different languages in the admin app.
+     * @example null
+     */
+    translation?: string | null;
+    /**
+     * Whether or not Content Versioning is enabled for this collection.
+     * @example false
+     */
+    versioning?: boolean;
+    /**
+     * What field holds the archive value.
+     * @example null
+     */
+    archive_field?: string | null;
+    /**
+     * What value to use for "archived" items.
+     * @example null
+     */
+    archive_app_filter?: string | null;
+    /**
+     * What value to use to "unarchive" items.
+     * @example null
+     */
+    archive_value?: string | null;
+    /**
+     * Whether or not to show the "archived" filter.
+     * @example null
+     */
+    unarchive_value?: string | null;
+    /**
+     * The sort field in the collection.
+     * @example null
+     */
+    sort_field?: string | null;
+  };
+}
+
+export interface UpdateCollectionParams {
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Unique identifier of the collection. */
   id: string;
 }
 
-export type DeleteFileData = any;
+export interface UpdateCollectionData {
+  data?: Collections;
+}
+
+export interface DeleteCollectionParams {
+  /** Unique identifier of the collection. */
+  id: string;
+}
+
+export type DeleteCollectionData = any;
 
 export interface GetFieldsParams {
   /** A limit on the number of objects that are returned. */
@@ -1970,30 +2340,44 @@ export interface DeleteFieldParams {
 
 export type DeleteFieldData = any;
 
-export interface GetOperationsData {
-  data?: Operations[];
-  meta?: XMetadata;
-}
-
-export type CreateOperationPayload = Operations;
-
-export interface CreateOperationParams {
+export interface GetFilesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
   /** What metadata to return in the response. */
   meta?: string;
 }
 
-export interface CreateOperationData {
-  data?: Operations;
+export interface GetFilesData {
+  data?: Files[];
+  meta?: XMetadata;
 }
 
-export interface UpdateOperationsPayload {
-  data?: Operations;
+export interface CreateFilePayload {
+  data?: string;
+}
+
+export interface CreateFileData {
+  data?: Files;
+}
+
+export interface UpdateFilesPayload {
+  data?: {
+    data?: string;
+  };
   keys?: string[];
 }
 
-export interface UpdateOperationsParams {
+export interface UpdateFilesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -2010,28 +2394,14 @@ export interface UpdateOperationsParams {
   search?: string;
 }
 
-export interface UpdateOperationsData {
-  data?: Operations[];
+export interface UpdateFilesData {
+  data?: Files[];
   meta?: XMetadata;
 }
 
-export type DeleteOperationsData = any;
+export type DeleteFilesData = any;
 
-export interface GetOperationParams {
-  /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
-   */
-  id: string;
-}
-
-export interface GetOperationData {
-  data?: Operations;
-}
-
-export type UpdateOperationPayload = Operations;
-
-export interface UpdateOperationParams {
+export interface GetFileParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -2043,85 +2413,35 @@ export interface UpdateOperationParams {
   id: string;
 }
 
-export interface UpdateOperationData {
-  data?: Operations;
+export interface GetFileData {
+  data?: Files;
 }
 
-export interface DeleteOperationParams {
+export interface UpdateFilePayload {
   /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   * Title for the file. Is extracted from the filename on upload, but can be edited by the user.
+   * @example "User Avatar"
    */
-  id: string;
+  title?: string;
+  /** Preferred filename when file is downloaded. */
+  filename_download?: string;
+  /** Description for the file. */
+  description?: string | null;
+  /**
+   * Virtual folder where this file resides in.
+   * @example null
+   */
+  folder?: string | Folders | null;
+  /** Tags for the file. Is automatically populated based on Exif data for images. */
+  tags?: string[] | null;
+  /**
+   * File contents.
+   * @format binary
+   */
+  file: any;
 }
 
-export type DeleteOperationData = any;
-
-export interface GetContentVersionsParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
-}
-
-export interface GetContentVersionsData {
-  data?: Versions[];
-  meta?: XMetadata;
-}
-
-export type CreateContentVersionPayload = Versions;
-
-export interface CreateContentVersionParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-}
-
-export interface CreateContentVersionData {
-  data?: Versions;
-}
-
-export interface UpdateContentVersionsPayload {
-  data?: Versions;
-  keys?: string[];
-}
-
-export interface UpdateContentVersionsParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
-}
-
-export interface UpdateContentVersionsData {
-  data?: Versions[];
-  meta?: XMetadata;
-}
-
-export type DeleteContentVersionsData = any;
-
-export interface GetContentVersionParams {
+export interface UpdateFileParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -2133,17 +2453,11 @@ export interface GetContentVersionParams {
   id: string;
 }
 
-export interface GetContentVersionData {
-  data?: Versions;
+export interface UpdateFileData {
+  data?: Files;
 }
 
-export type UpdateContentVersionPayload = Versions;
-
-export interface UpdateContentVersionParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
+export interface DeleteFileParams {
   /**
    * Unique identifier for the object.
    * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
@@ -2151,62 +2465,9 @@ export interface UpdateContentVersionParams {
   id: string;
 }
 
-export interface UpdateContentVersionData {
-  data?: Versions;
-}
+export type DeleteFileData = any;
 
-export interface DeleteContentVersionParams {
-  /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
-   */
-  id: string;
-}
-
-export type DeleteContentVersionData = any;
-
-export type SaveContentVersionPayload = object;
-
-export interface SaveContentVersionParams {
-  /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
-   */
-  id: string;
-}
-
-export type SaveContentVersionData = object;
-
-export interface CompareContentVersionParams {
-  /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
-   */
-  id: string;
-}
-
-export interface CompareContentVersionData {
-  data?: object;
-}
-
-export interface PromoteContentVersionPayload {
-  /** Hash of the main version of the item to be promoted. */
-  mainHash?: string;
-  /** Optional array of field names of which the values are to be promoted. */
-  fields?: string;
-}
-
-export interface PromoteContentVersionParams {
-  /**
-   * Unique identifier for the object.
-   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
-   */
-  id: string;
-}
-
-export type PromoteContentVersionData = object;
-
-export interface GetRevisionsParams {
+export interface GetRolesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -2225,61 +2486,62 @@ export interface GetRevisionsParams {
   page?: number;
 }
 
-export interface GetRevisionsData {
-  data?: Revisions[];
+export interface GetRolesData {
+  data?: Roles[];
   meta?: XMetadata;
 }
 
-export interface GetRevisionParams {
+export interface CreateRolePayload {
+  /** Description of the role. */
+  description?: string;
+  /** Whether or not this role enforces the use of 2FA. */
+  enforce_tfa?: boolean;
+  /** ID used with external services in SCIM. */
+  external_id?: string;
+  /** Array of IP addresses that are allowed to connect to the API as a user of this role. */
+  ip_access?: string[];
+  /** Custom override for the admin app module bar navigation. */
+  module_listing?: string;
+  /**
+   * Name of the role.
+   * @example "Interns"
+   */
+  name?: string;
+}
+
+export interface CreateRoleParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
   meta?: string;
-  /** Index */
-  id: number;
 }
 
-export interface GetRevisionData {
-  data?: Revisions;
+export interface CreateRoleData {
+  data?: Roles;
 }
 
-export interface GetUsersParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
-}
-
-export interface GetUsersData {
-  data?: Users[];
-  meta?: XMetadata;
-}
-
-export interface CreateUserParams {
-  /** What metadata to return in the response. */
-  meta?: string;
-}
-
-export interface CreateUserData {
-  data?: Users;
-}
-
-export interface UpdateUsersPayload {
-  data?: Users;
+export interface UpdateRolesPayload {
   keys?: string[];
+  data?: {
+    /** Description of the role. */
+    description?: string;
+    /** Whether or not this role enforces the use of 2FA. */
+    enforce_tfa?: boolean;
+    /** ID used with external services in SCIM. */
+    external_id?: string;
+    /** Array of IP addresses that are allowed to connect to the API as a user of this role. */
+    ip_access?: string[];
+    /** Custom override for the admin app module bar navigation. */
+    module_listing?: string;
+    /**
+     * Name of the role.
+     * @example "Interns"
+     */
+    name?: string;
+  };
 }
 
-export interface UpdateUsersParams {
+export interface UpdateRolesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -2296,14 +2558,14 @@ export interface UpdateUsersParams {
   search?: string;
 }
 
-export interface UpdateUsersData {
-  data?: Users[];
+export interface UpdateRolesData {
+  data?: Roles[];
   meta?: XMetadata;
 }
 
-export type DeleteUsersData = any;
+export type DeleteRolesData = any;
 
-export interface GetUserParams {
+export interface GetRoleParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -2315,11 +2577,26 @@ export interface GetUserParams {
   id: string;
 }
 
-export interface GetUserData {
-  data?: Users;
+export interface GetRoleData {
+  data?: Roles;
 }
 
-export interface UpdateUserParams {
+export interface UpdateRolePayload {
+  /** Description of the role. */
+  description?: string;
+  /** Whether or not this role enforces the use of 2FA. */
+  enforce_tfa?: boolean;
+  /** ID used with external services in SCIM. */
+  external_id?: string;
+  /** Array of IP addresses that are allowed to connect to the API as a user of this role. */
+  ip_access?: string[];
+  /** Custom override for the admin app module bar navigation. */
+  module_listing?: string;
+  /** Name of the role. */
+  name?: string;
+}
+
+export interface UpdateRoleParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -2331,11 +2608,11 @@ export interface UpdateUserParams {
   id: string;
 }
 
-export interface UpdateUserData {
-  data?: object;
+export interface UpdateRoleData {
+  data?: Roles;
 }
 
-export interface DeleteUserParams {
+export interface DeleteRoleParams {
   /**
    * Unique identifier for the object.
    * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
@@ -2343,103 +2620,7 @@ export interface DeleteUserParams {
   id: string;
 }
 
-export type DeleteUserData = any;
-
-export interface InvitePayload {
-  /** Email address or array of email addresses of the to-be-invited user(s). */
-  email?: string;
-}
-
-export interface InviteData {
-  data?: Users;
-}
-
-export interface AcceptInvitePayload {
-  /**
-   * Accept invite token.
-   * @example "eyJh...KmUk"
-   */
-  token?: string;
-  /**
-   * Password of the user.
-   * @format password
-   * @example "d1r3ctu5"
-   */
-  password?: string;
-}
-
-export interface AcceptInviteData {
-  data?: Users;
-}
-
-export interface GetMeParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-}
-
-export interface GetMeData {
-  data?: Users;
-}
-
-export interface UpdateMeData {
-  data?: Users;
-}
-
-export interface UpdateLastUsedPageMePayload {
-  /** Path of the page you used last. */
-  last_page?: string;
-}
-
-export type UpdateLastUsedPageMeData = any;
-
-export type MeTfaEnableData = any;
-
-export type MeTfaDisableData = any;
-
-export interface ListExtensionsData {
-  data?: Extensions[];
-}
-
-export interface UpdateExtensionsPayload {
-  /** Directus metadata for the extension. Where the configuration for the extension in the current project is stored. */
-  meta?: {
-    /**
-     * Whether or not the extension is enabled.
-     * @example true
-     */
-    enabled?: boolean;
-  };
-}
-
-export interface UpdateExtensionsParams {
-  name: string;
-}
-
-export interface UpdateExtensionsData {
-  data?: Extensions;
-}
-
-export interface UpdateExtensionBundlePayload {
-  /** Directus metadata for the extension. Where the configuration for the extension in the current project is stored. */
-  meta?: {
-    /**
-     * Whether or not the extension is enabled.
-     * @example true
-     */
-    enabled?: boolean;
-  };
-}
-
-export interface UpdateExtensionBundleParams {
-  bundle: string;
-  name: string;
-}
-
-export interface UpdateExtensionBundleData {
-  data?: Extensions;
-}
+export type DeleteRoleData = any;
 
 export interface GetPermissionsParams {
   /** Control what fields are being returned in the object. */
@@ -2635,195 +2816,150 @@ export interface DeletePermissionParams {
 
 export type DeletePermissionData = any;
 
-export interface GetCollectionsParams {
+export interface GetRelationsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
   /** How many items to skip when fetching data. */
   offset?: number;
   /** What metadata to return in the response. */
   meta?: string;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+  /** Cursor for use in pagination. Often used in combination with limit. */
+  page?: number;
 }
 
-export interface GetCollectionsData {
-  data?: Collections[];
+export interface GetRelationsData {
+  data?: Relations[];
 }
 
-export interface CreateCollectionPayload {
+export interface CreateRelationPayload {
   /**
-   * Unique name of the collection.
-   * @example "my_collection"
+   * Collection that has the field that holds the foreign key.
+   * @example "articles"
    */
-  collection: string;
-  /** The fields contained in this collection. See the fields reference for more information. Each individual field requires field, type, and interface to be provided. */
-  fields: object[];
+  collection_many?: string;
   /**
-   * Name of a Google Material Design Icon that's assigned to this collection.
-   * @example "people"
+   * Collection on the _one_ side of the relationship.
+   * @example "authors"
    */
-  icon?: string | null;
+  collection_one?: string;
   /**
-   * A note describing the collection.
-   * @example null
+   * Foreign key. Field that holds the primary key of the related collection.
+   * @example "author"
    */
-  note?: string | null;
+  field_many?: string;
   /**
-   * Text representation of how items from this collection are shown across the system.
-   * @example null
+   * Alias column that serves as the _one_ side of the relationship.
+   * @example "books"
    */
-  display_template?: string | null;
-  /**
-   * Whether or not the collection is hidden from the navigation in the admin app.
-   * @example false
-   */
-  hidden?: boolean;
-  /**
-   * Whether or not the collection is treated as a single object.
-   * @example false
-   */
-  singleton?: boolean;
-  /**
-   * Key value pairs of how to show this collection's name in different languages in the admin app.
-   * @example null
-   */
-  translation?: string | null;
-  /**
-   * Whether or not Content Versioning is enabled for this collection.
-   * @example false
-   */
-  versioning?: boolean;
-  /**
-   * What field holds the archive value.
-   * @example null
-   */
-  archive_field?: string | null;
-  /**
-   * What value to use for "archived" items.
-   * @example null
-   */
-  archive_app_filter?: string | null;
-  /**
-   * What value to use to "unarchive" items.
-   * @example null
-   */
-  archive_value?: string | null;
-  /**
-   * Whether or not to show the "archived" filter.
-   * @example null
-   */
-  unarchive_value?: string | null;
-  /**
-   * The sort field in the collection.
-   * @example null
-   */
-  sort_field?: string | null;
+  field_one?: string;
+  /** Field on the junction table that holds the primary key of the related collection. */
+  junction_field?: string;
 }
 
-export interface CreateCollectionParams {
+export interface CreateRelationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
   /** What metadata to return in the response. */
   meta?: string;
 }
 
-export interface CreateCollectionData {
-  data?: Collections;
+export interface CreateRelationData {
+  data?: Relations;
 }
 
-export interface GetCollectionParams {
+export interface GetRelationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
   /** What metadata to return in the response. */
   meta?: string;
-  /** Unique identifier of the collection. */
-  id: string;
+  /** Index */
+  id: number;
 }
 
-export interface GetCollectionData {
-  data?: Collections;
+export interface GetRelationData {
+  data?: Relations;
 }
 
-export interface UpdateCollectionPayload {
-  /** Metadata of the collection. */
-  meta?: {
-    /**
-     * Name of a Google Material Design Icon that's assigned to this collection.
-     * @example "people"
-     */
-    icon?: string | null;
-    /**
-     * Choose the color for the icon assigned to this collection.
-     * @example "#6644ff"
-     */
-    color?: string | null;
-    /**
-     * A note describing the collection.
-     * @example null
-     */
-    note?: string | null;
-    /**
-     * Text representation of how items from this collection are shown across the system.
-     * @example null
-     */
-    display_template?: string | null;
-    /**
-     * Whether or not the collection is hidden from the navigation in the admin app.
-     * @example false
-     */
-    hidden?: boolean;
-    /**
-     * Whether or not the collection is treated as a single object.
-     * @example false
-     */
-    singleton?: boolean;
-    /**
-     * Key value pairs of how to show this collection's name in different languages in the admin app.
-     * @example null
-     */
-    translation?: string | null;
-    /**
-     * Whether or not Content Versioning is enabled for this collection.
-     * @example false
-     */
-    versioning?: boolean;
-    /**
-     * What field holds the archive value.
-     * @example null
-     */
-    archive_field?: string | null;
-    /**
-     * What value to use for "archived" items.
-     * @example null
-     */
-    archive_app_filter?: string | null;
-    /**
-     * What value to use to "unarchive" items.
-     * @example null
-     */
-    archive_value?: string | null;
-    /**
-     * Whether or not to show the "archived" filter.
-     * @example null
-     */
-    unarchive_value?: string | null;
-    /**
-     * The sort field in the collection.
-     * @example null
-     */
-    sort_field?: string | null;
-  };
+export interface UpdateRelationPayload {
+  /** Collection that has the field that holds the foreign key. */
+  collection_many?: string;
+  /** Collection on the _one_ side of the relationship. */
+  collection_one?: string;
+  /** Foreign key. Field that holds the primary key of the related collection. */
+  field_many?: string;
+  /**
+   * Alias column that serves as the _one_ side of the relationship.
+   * @example "books"
+   */
+  field_one?: string;
+  /** Field on the junction table that holds the primary key of the related collection. */
+  junction_field?: string;
 }
 
-export interface UpdateCollectionParams {
+export interface UpdateRelationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
   /** What metadata to return in the response. */
   meta?: string;
-  /** Unique identifier of the collection. */
-  id: string;
+  /** Index */
+  id: number;
 }
 
-export interface UpdateCollectionData {
-  data?: Collections;
+export interface UpdateRelationData {
+  data?: Relations;
 }
 
-export interface DeleteCollectionParams {
-  /** Unique identifier of the collection. */
-  id: string;
+export interface DeleteRelationParams {
+  /** Index */
+  id: number;
 }
 
-export type DeleteCollectionData = any;
+export type DeleteRelationData = any;
+
+export interface GetRevisionsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+  /** Cursor for use in pagination. Often used in combination with limit. */
+  page?: number;
+}
+
+export interface GetRevisionsData {
+  data?: Revisions[];
+  meta?: XMetadata;
+}
+
+export interface GetRevisionParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index */
+  id: number;
+}
+
+export interface GetRevisionData {
+  data?: Revisions;
+}
 
 export interface GetFlowsData {
   data?: Flows[];
@@ -2912,281 +3048,177 @@ export interface DeleteFlowParams {
 
 export type DeleteFlowData = any;
 
-export interface GetPresetsParams {
+export interface GetOperationsData {
+  data?: Operations[];
+  meta?: XMetadata;
+}
+
+export type CreateOperationPayload = Operations;
+
+export interface CreateOperationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface CreateOperationData {
+  data?: Operations;
+}
+
+export interface UpdateOperationsPayload {
+  data?: Operations;
+  keys?: string[];
+}
+
+export interface UpdateOperationsParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
   limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
   /** How many items to skip when fetching data. */
   offset?: number;
-  /** Cursor for use in pagination. Often used in combination with limit. */
-  page?: number;
   /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
   sort?: string[];
   /** Select items in collection by given conditions. */
   filter?: object;
   /** Filter by items that contain the given search query in one of their fields. */
   search?: string;
-  /** What metadata to return in the response. */
-  meta?: string;
 }
 
-export interface GetPresetsData {
-  data?: Presets[];
+export interface UpdateOperationsData {
+  data?: Operations[];
   meta?: XMetadata;
 }
 
-export interface CreatePresetPayload {
+export type DeleteOperationsData = any;
+
+export interface GetOperationParams {
   /**
-   * What collection this collection preset is used for.
-   * @example "articles"
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
    */
-  collection: string;
-  /**
-   * Name for the bookmark. If this is set, the collection preset will be considered to be a bookmark.
-   * @example "Highly rated articles"
-   */
-  title?: string;
-  /**
-   * The unique identifier of a role in the platform. If user is null, this will be used to apply the collection preset or bookmark for all users in the role.
-   * @example null
-   */
-  role?: string;
-  /** What the user searched for in search/filter in the header bar. */
-  search?: string;
-  filters?: {
-    /** @example "aHKLAakdVghzD" */
-    key?: string;
-    /** @example "rating" */
-    field?: string;
-    /** @example "gte" */
-    operator?: string;
-    /** @example 4.5 */
-    value?: number;
-  }[];
-  /** Name of the view type that is used. */
-  layout?: string;
-  /** Layout query that's saved per layout type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters. */
-  layout_query?: string;
-  /** Options of the views. The properties in here are controlled by the layout. */
-  layout_options?: string;
+  id: string;
 }
 
-export interface CreatePresetParams {
+export interface GetOperationData {
+  data?: Operations;
+}
+
+export type UpdateOperationPayload = Operations;
+
+export interface UpdateOperationParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
   meta?: string;
+  /**
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
 }
 
-export interface CreatePresetData {
-  data?: Presets;
+export interface UpdateOperationData {
+  data?: Operations;
 }
 
-export interface UpdatePresetsPayload {
-  keys?: string[];
-  data?: {
+export interface DeleteOperationParams {
+  /**
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
+}
+
+export type DeleteOperationData = any;
+
+export interface ListExtensionsData {
+  data?: Extensions[];
+}
+
+export interface UpdateExtensionsPayload {
+  /** Directus metadata for the extension. Where the configuration for the extension in the current project is stored. */
+  meta?: {
     /**
-     * What collection this collection preset is used for.
-     * @example "articles"
+     * Whether or not the extension is enabled.
+     * @example true
      */
-    collection: string;
-    /**
-     * Name for the bookmark. If this is set, the collection preset will be considered to be a bookmark.
-     * @example "Highly rated articles"
-     */
-    title?: string;
-    /**
-     * The unique identifier of a role in the platform. If user is null, this will be used to apply the collection preset or bookmark for all users in the role.
-     * @example null
-     */
-    role?: string;
-    /** What the user searched for in search/filter in the header bar. */
-    search?: string;
-    filters?: {
-      /** @example "aHKLAakdVghzD" */
-      key?: string;
-      /** @example "rating" */
-      field?: string;
-      /** @example "gte" */
-      operator?: string;
-      /** @example 4.5 */
-      value?: number;
-    }[];
-    /** Name of the view type that is used. */
-    layout?: string;
-    /** Layout query that's saved per layout type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters. */
-    layout_query?: string;
-    /** Options of the views. The properties in here are controlled by the layout. */
-    layout_options?: string;
+    enabled?: boolean;
   };
 }
 
-export interface UpdatePresetsParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
+export interface UpdateExtensionsParams {
+  name: string;
 }
 
-export interface UpdatePresetsData {
-  data?: Presets[];
-  meta?: XMetadata;
+export interface UpdateExtensionsData {
+  data?: Extensions;
 }
 
-export type DeletePresetsData = any;
-
-export interface GetPresetParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** Index */
-  id: number;
-}
-
-export interface GetPresetData {
-  data?: Presets;
-}
-
-export interface UpdatePresetPayload {
-  /**
-   * What collection this collection preset is used for.
-   * @example "articles"
-   */
-  collection: string;
-  /**
-   * Name for the bookmark. If this is set, the collection preset will be considered to be a bookmark.
-   * @example "Highly rated articles"
-   */
-  title?: string;
-  /** The unique identifier of a role in the platform. If user is null, this will be used to apply the collection preset or bookmark for all users in the role. */
-  role?: number;
-  /** What the user searched for in search/filter in the header bar. */
-  search_query?: string;
-  filters?: {
-    /** @example "rating" */
-    field?: string;
-    /** @example "gte" */
-    operator?: string;
-    /** @example 4.5 */
-    value?: number;
-  }[];
-  /** Name of the view type that is used. Defaults to tabular. */
-  view_type?: string;
-  /** View query that's saved per view type. Controls what data is fetched on load. These follow the same format as the JS SDK parameters. */
-  view_query?: string;
-  /** Options of the views. The properties in here are controlled by the layout. */
-  view_options?: string;
-  /** Key value pair of language-translation. Can be used to translate the bookmark title in multiple languages. */
-  translation?: object;
-}
-
-export interface UpdatePresetParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** Index */
-  id: number;
-}
-
-export interface UpdatePresetData {
-  data?: Presets;
-}
-
-export interface DeletePresetParams {
-  /** Index */
-  id: number;
-}
-
-export type DeletePresetData = any;
-
-export interface GetRolesParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
-  /** Cursor for use in pagination. Often used in combination with limit. */
-  page?: number;
-}
-
-export interface GetRolesData {
-  data?: Roles[];
-  meta?: XMetadata;
-}
-
-export interface CreateRolePayload {
-  /** Description of the role. */
-  description?: string;
-  /** Whether or not this role enforces the use of 2FA. */
-  enforce_tfa?: boolean;
-  /** ID used with external services in SCIM. */
-  external_id?: string;
-  /** Array of IP addresses that are allowed to connect to the API as a user of this role. */
-  ip_access?: string[];
-  /** Custom override for the admin app module bar navigation. */
-  module_listing?: string;
-  /**
-   * Name of the role.
-   * @example "Interns"
-   */
-  name?: string;
-}
-
-export interface CreateRoleParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-}
-
-export interface CreateRoleData {
-  data?: Roles;
-}
-
-export interface UpdateRolesPayload {
-  keys?: string[];
-  data?: {
-    /** Description of the role. */
-    description?: string;
-    /** Whether or not this role enforces the use of 2FA. */
-    enforce_tfa?: boolean;
-    /** ID used with external services in SCIM. */
-    external_id?: string;
-    /** Array of IP addresses that are allowed to connect to the API as a user of this role. */
-    ip_access?: string[];
-    /** Custom override for the admin app module bar navigation. */
-    module_listing?: string;
+export interface UpdateExtensionBundlePayload {
+  /** Directus metadata for the extension. Where the configuration for the extension in the current project is stored. */
+  meta?: {
     /**
-     * Name of the role.
-     * @example "Interns"
+     * Whether or not the extension is enabled.
+     * @example true
      */
-    name?: string;
+    enabled?: boolean;
   };
 }
 
-export interface UpdateRolesParams {
+export interface UpdateExtensionBundleParams {
+  bundle: string;
+  name: string;
+}
+
+export interface UpdateExtensionBundleData {
+  data?: Extensions;
+}
+
+export interface GetContentVersionsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface GetContentVersionsData {
+  data?: Versions[];
+  meta?: XMetadata;
+}
+
+export type CreateContentVersionPayload = Versions;
+
+export interface CreateContentVersionParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface CreateContentVersionData {
+  data?: Versions;
+}
+
+export interface UpdateContentVersionsPayload {
+  data?: Versions;
+  keys?: string[];
+}
+
+export interface UpdateContentVersionsParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -3203,14 +3235,14 @@ export interface UpdateRolesParams {
   search?: string;
 }
 
-export interface UpdateRolesData {
-  data?: Roles[];
+export interface UpdateContentVersionsData {
+  data?: Versions[];
   meta?: XMetadata;
 }
 
-export type DeleteRolesData = any;
+export type DeleteContentVersionsData = any;
 
-export interface GetRoleParams {
+export interface GetContentVersionParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -3222,26 +3254,13 @@ export interface GetRoleParams {
   id: string;
 }
 
-export interface GetRoleData {
-  data?: Roles;
+export interface GetContentVersionData {
+  data?: Versions;
 }
 
-export interface UpdateRolePayload {
-  /** Description of the role. */
-  description?: string;
-  /** Whether or not this role enforces the use of 2FA. */
-  enforce_tfa?: boolean;
-  /** ID used with external services in SCIM. */
-  external_id?: string;
-  /** Array of IP addresses that are allowed to connect to the API as a user of this role. */
-  ip_access?: string[];
-  /** Custom override for the admin app module bar navigation. */
-  module_listing?: string;
-  /** Name of the role. */
-  name?: string;
-}
+export type UpdateContentVersionPayload = Versions;
 
-export interface UpdateRoleParams {
+export interface UpdateContentVersionParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -3253,11 +3272,11 @@ export interface UpdateRoleParams {
   id: string;
 }
 
-export interface UpdateRoleData {
-  data?: Roles;
+export interface UpdateContentVersionData {
+  data?: Versions;
 }
 
-export interface DeleteRoleParams {
+export interface DeleteContentVersionParams {
   /**
    * Unique identifier for the object.
    * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
@@ -3265,7 +3284,48 @@ export interface DeleteRoleParams {
   id: string;
 }
 
-export type DeleteRoleData = any;
+export type DeleteContentVersionData = any;
+
+export type SaveContentVersionPayload = object;
+
+export interface SaveContentVersionParams {
+  /**
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
+}
+
+export type SaveContentVersionData = object;
+
+export interface CompareContentVersionParams {
+  /**
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
+}
+
+export interface CompareContentVersionData {
+  data?: object;
+}
+
+export interface PromoteContentVersionPayload {
+  /** Hash of the main version of the item to be promoted. */
+  mainHash?: string;
+  /** Optional array of field names of which the values are to be promoted. */
+  fields?: string;
+}
+
+export interface PromoteContentVersionParams {
+  /**
+   * Unique identifier for the object.
+   * @example "8cbb43fe-4cdf-4991-8352-c461779cec02"
+   */
+  id: string;
+}
+
+export type PromoteContentVersionData = object;
 
 export interface GetCommentsParams {
   /** Control what fields are being returned in the object. */
@@ -3395,41 +3455,6 @@ export interface DeleteCommentParams {
 
 export type DeleteCommentData = any;
 
-export interface GetActivitiesParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** A limit on the number of objects that are returned. */
-  limit?: number;
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** How many items to skip when fetching data. */
-  offset?: number;
-  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
-  sort?: string[];
-  /** Select items in collection by given conditions. */
-  filter?: object;
-  /** Filter by items that contain the given search query in one of their fields. */
-  search?: string;
-}
-
-export interface GetActivitiesData {
-  data?: Activity[];
-  meta?: XMetadata;
-}
-
-export interface GetActivityParams {
-  /** Control what fields are being returned in the object. */
-  fields?: string[];
-  /** What metadata to return in the response. */
-  meta?: string;
-  /** Index */
-  id: number;
-}
-
-export interface GetActivityData {
-  data?: Activity;
-}
-
 export interface GetSettingsParams {
   /** A limit on the number of objects that are returned. */
   limit?: number;
@@ -3451,18 +3476,20 @@ export interface UpdateSettingData {
   data?: Settings;
 }
 
-export type CreateItemsTestPayload = ItemsTest[] | ItemsTest;
+export type CreateItemsCriticalMapsFilesPayload =
+  | ItemsCriticalMapsFiles[]
+  | ItemsCriticalMapsFiles;
 
-export interface CreateItemsTestParams {
+export interface CreateItemsCriticalMapsFilesParams {
   /** What metadata to return in the response. */
   meta?: string;
 }
 
-export interface CreateItemsTestData {
-  data?: ItemsTest[];
+export interface CreateItemsCriticalMapsFilesData {
+  data?: ItemsCriticalMapsFiles[];
 }
 
-export interface ReadItemsTestParams {
+export interface ReadItemsCriticalMapsFilesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -3479,14 +3506,16 @@ export interface ReadItemsTestParams {
   search?: string;
 }
 
-export interface ReadItemsTestData {
-  data?: ItemsTest[];
+export interface ReadItemsCriticalMapsFilesData {
+  data?: ItemsCriticalMapsFiles[];
   meta?: XMetadata;
 }
 
-export type UpdateItemsTestPayload = ItemsTest[] | ItemsTest;
+export type UpdateItemsCriticalMapsFilesPayload =
+  | ItemsCriticalMapsFiles[]
+  | ItemsCriticalMapsFiles;
 
-export interface UpdateItemsTestParams {
+export interface UpdateItemsCriticalMapsFilesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** A limit on the number of objects that are returned. */
@@ -3503,13 +3532,13 @@ export interface UpdateItemsTestParams {
   search?: string;
 }
 
-export interface UpdateItemsTestData {
-  data?: ItemsTest[];
+export interface UpdateItemsCriticalMapsFilesData {
+  data?: ItemsCriticalMapsFiles[];
 }
 
-export type DeleteItemsTestData = any;
+export type DeleteItemsCriticalMapsFilesData = any;
 
-export interface ReadSingleItemsTestParams {
+export interface ReadSingleItemsCriticalMapsFilesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -3520,11 +3549,11 @@ export interface ReadSingleItemsTestParams {
   id: number | string;
 }
 
-export interface ReadSingleItemsTestData {
-  data?: ItemsTest;
+export interface ReadSingleItemsCriticalMapsFilesData {
+  data?: ItemsCriticalMapsFiles;
 }
 
-export interface UpdateSingleItemsTestParams {
+export interface UpdateSingleItemsCriticalMapsFilesParams {
   /** Control what fields are being returned in the object. */
   fields?: string[];
   /** What metadata to return in the response. */
@@ -3533,13 +3562,300 @@ export interface UpdateSingleItemsTestParams {
   id: number | string;
 }
 
-export interface UpdateSingleItemsTestData {
-  data?: ItemsTest;
+export interface UpdateSingleItemsCriticalMapsFilesData {
+  data?: ItemsCriticalMapsFiles;
 }
 
-export interface DeleteSingleItemsTestParams {
+export interface DeleteSingleItemsCriticalMapsFilesParams {
   /** Index of the item. */
   id: number | string;
 }
 
-export type DeleteSingleItemsTestData = any;
+export type DeleteSingleItemsCriticalMapsFilesData = any;
+
+export type CreateItemsRawLocationPayload =
+  | ItemsRawLocation[]
+  | ItemsRawLocation;
+
+export interface CreateItemsRawLocationParams {
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface CreateItemsRawLocationData {
+  data?: ItemsRawLocation[];
+}
+
+export interface ReadItemsRawLocationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface ReadItemsRawLocationData {
+  data?: ItemsRawLocation[];
+  meta?: XMetadata;
+}
+
+export type UpdateItemsRawLocationPayload =
+  | ItemsRawLocation[]
+  | ItemsRawLocation;
+
+export interface UpdateItemsRawLocationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface UpdateItemsRawLocationData {
+  data?: ItemsRawLocation[];
+}
+
+export type DeleteItemsRawLocationData = any;
+
+export interface ReadSingleItemsRawLocationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Retrieve an item's state from a specific Content Version. The value corresponds to the "key" of the Content Version. */
+  version?: string;
+  /** Index of the item. */
+  id: number | string;
+}
+
+export interface ReadSingleItemsRawLocationData {
+  data?: ItemsRawLocation;
+}
+
+export interface UpdateSingleItemsRawLocationParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index of the item. */
+  id: number | string;
+}
+
+export interface UpdateSingleItemsRawLocationData {
+  data?: ItemsRawLocation;
+}
+
+export interface DeleteSingleItemsRawLocationParams {
+  /** Index of the item. */
+  id: number | string;
+}
+
+export type DeleteSingleItemsRawLocationData = any;
+
+export type CreateItemsCriticalMapsPayload =
+  | ItemsCriticalMaps[]
+  | ItemsCriticalMaps;
+
+export interface CreateItemsCriticalMapsParams {
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface CreateItemsCriticalMapsData {
+  data?: ItemsCriticalMaps[];
+}
+
+export interface ReadItemsCriticalMapsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface ReadItemsCriticalMapsData {
+  data?: ItemsCriticalMaps[];
+  meta?: XMetadata;
+}
+
+export type UpdateItemsCriticalMapsPayload =
+  | ItemsCriticalMaps[]
+  | ItemsCriticalMaps;
+
+export interface UpdateItemsCriticalMapsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface UpdateItemsCriticalMapsData {
+  data?: ItemsCriticalMaps[];
+}
+
+export type DeleteItemsCriticalMapsData = any;
+
+export interface ReadSingleItemsCriticalMapsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Retrieve an item's state from a specific Content Version. The value corresponds to the "key" of the Content Version. */
+  version?: string;
+  /** Index of the item. */
+  id: number | string;
+}
+
+export interface ReadSingleItemsCriticalMapsData {
+  data?: ItemsCriticalMaps;
+}
+
+export interface UpdateSingleItemsCriticalMapsParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index of the item. */
+  id: number | string;
+}
+
+export interface UpdateSingleItemsCriticalMapsData {
+  data?: ItemsCriticalMaps;
+}
+
+export interface DeleteSingleItemsCriticalMapsParams {
+  /** Index of the item. */
+  id: number | string;
+}
+
+export type DeleteSingleItemsCriticalMapsData = any;
+
+export type CreateItemsRawTrackPayload = ItemsRawTrack[] | ItemsRawTrack;
+
+export interface CreateItemsRawTrackParams {
+  /** What metadata to return in the response. */
+  meta?: string;
+}
+
+export interface CreateItemsRawTrackData {
+  data?: ItemsRawTrack[];
+}
+
+export interface ReadItemsRawTrackParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface ReadItemsRawTrackData {
+  data?: ItemsRawTrack[];
+  meta?: XMetadata;
+}
+
+export type UpdateItemsRawTrackPayload = ItemsRawTrack[] | ItemsRawTrack;
+
+export interface UpdateItemsRawTrackParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** A limit on the number of objects that are returned. */
+  limit?: number;
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** How many items to skip when fetching data. */
+  offset?: number;
+  /** How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are prioritized by their order in the CSV. You can also use a ` ? ` to sort randomly. */
+  sort?: string[];
+  /** Select items in collection by given conditions. */
+  filter?: object;
+  /** Filter by items that contain the given search query in one of their fields. */
+  search?: string;
+}
+
+export interface UpdateItemsRawTrackData {
+  data?: ItemsRawTrack[];
+}
+
+export type DeleteItemsRawTrackData = any;
+
+export interface ReadSingleItemsRawTrackParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Retrieve an item's state from a specific Content Version. The value corresponds to the "key" of the Content Version. */
+  version?: string;
+  /** Index of the item. */
+  id: number | string;
+}
+
+export interface ReadSingleItemsRawTrackData {
+  data?: ItemsRawTrack;
+}
+
+export interface UpdateSingleItemsRawTrackParams {
+  /** Control what fields are being returned in the object. */
+  fields?: string[];
+  /** What metadata to return in the response. */
+  meta?: string;
+  /** Index of the item. */
+  id: number | string;
+}
+
+export interface UpdateSingleItemsRawTrackData {
+  data?: ItemsRawTrack;
+}
+
+export interface DeleteSingleItemsRawTrackParams {
+  /** Index of the item. */
+  id: number | string;
+}
+
+export type DeleteSingleItemsRawTrackData = any;
