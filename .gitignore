@@ -41,3 +41,4 @@ yarn-error.log*
 /nextjs/next-env.d.ts
 
 directus/uploads
+!.env.example

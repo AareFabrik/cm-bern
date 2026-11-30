@@ -11,7 +11,7 @@ const Api = new Items({
   },
 });
 
-let UserApi = new Users({
+const UserApi = new Users({
   baseUrl: process.env.NEXT_PUBLIC_BE_URL,
   baseApiParams: {
     headers: { Authorization: "Bearer " + process.env.DIRECTUS_API_KEY },
