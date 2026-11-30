@@ -102,6 +102,7 @@ jobs:
         run: |
           ssh server "mkdir -p '$DEPLOY_PATH'"
           scp deploy/docker-compose.yml deploy/deploy.sh "server:$DEPLOY_PATH/"
+          scp directus/schema.yaml "server:$DEPLOY_PATH/schema.yaml"
 
       - name: Pull and restart
         run: |

@@ -105,5 +105,12 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
 - **Logs:** `docker compose --env-file .env --env-file image.env logs -f web`
 - **DB access:** Postgres only listens on the server's localhost. Use a tunnel:
   `ssh -L 5433:localhost:5433 deploy@<server>`
-- **Directus schema:** schema changes live in the database and are *not* deployed by CI.
-  Use `npx directus schema snapshot` / `schema apply` to move them between environments.
+- **Directus schema:** the data model lives in [`directus/schema.yaml`](../directus/schema.yaml).
+  Each deploy runs `directus schema apply` with it, so prod matches the file.
+  Change the model locally, then update the file and commit it:
+  ```bash
+  docker exec cm-bern-directus-1 npx directus schema snapshot --yes --format yaml /tmp/schema.yaml
+  docker cp cm-bern-directus-1:/tmp/schema.yaml directus/schema.yaml
+  ```
+  Don't change collections or fields in the prod admin UI: the next deploy reverts anything not in the file.
+  Roles, policies, permissions and content are not part of the snapshot. Set those up in prod by hand.
