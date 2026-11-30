@@ -89,9 +89,18 @@ export default async function Home() {
 
       <div className={styles.logoContainer}>
         <Image
-          src="/logo.png"
+          src="/logo.svg"
           alt="Critical Mass Bern Logo"
           className={styles.logo}
+          width={220}
+          height={220}
+          priority
+        />
+        <Image
+          src="/logo-hover.svg"
+          alt=""
+          aria-hidden
+          className={`${styles.logo} ${styles.logoHover}`}
           width={220}
           height={220}
           priority
