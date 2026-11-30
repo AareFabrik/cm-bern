@@ -13,7 +13,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Critical Mass Bern Fanpage",
   description:
-    "Critical Mass is a mass bike ride and celebration-protest on the last Friday of each month.",
+    "Critical Mass ist eine grosse gemeinsame Velofahrt – Fest und Protest zugleich – jeden letzten Freitag im Monat.",
 };
 
 export default function RootLayout({
