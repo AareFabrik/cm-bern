@@ -23,7 +23,7 @@ RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
 END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:critical-mass-bern-monthly@criticalmass-be.ch
+UID:critical-mass-bern-monthly@cm-bern.ch
 DTSTAMP:20261130T000000Z
 DTSTART;TZID=Europe/Zurich:20260130T184500
 DTEND;TZID=Europe/Zurich:20260130T210000
@@ -32,8 +32,8 @@ SUMMARY:Critical Mass Bern
 LOCATION:Helvetiaplatz\, 3005 Bern
 DESCRIPTION:Immer am letzten Freitag im Monat. Treffpunkt 18:45 auf dem Hel
  vetiaplatz. Bring dein Velo mit und sei ein Teil der kritischen Masse!\nht
- tps://www.criticalmass-be.ch
-URL:https://www.criticalmass-be.ch
+ tps://cm-bern.ch
+URL:https://cm-bern.ch
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Critical Mass Bern heute um 18:45 auf dem Helvetiaplatz

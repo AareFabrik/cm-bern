@@ -56,7 +56,7 @@ export default function Flyern() {
         <ul>
           <li>Immer am letzten Freitag im Monat</li>
           <li>18:45 auf dem Helvetiaplatz</li>
-          <li>www.criticalmass-be.ch</li>
+          <li>cm-bern.ch</li>
         </ul>
         <p>
           Das Logo darfst du gerne verwenden. Teile deinen Flyer danach im
