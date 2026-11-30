@@ -3,15 +3,19 @@
   --page-bg-mid: #cfe8ff;
   --page-bg-end: #d9f99d;
   --text-primary: #121212;
+  --text-secondary: rgba(17, 17, 17, 0.68);
+  --menu-width: 220px;
 
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   width: 100%;
-  overflow: hidden;
+  /* clip (not hidden) so the sticky menu keeps working. */
+  overflow: clip;
   color: var(--text-primary);
   background: linear-gradient(135deg, var(--page-bg-start), var(--page-bg-mid), var(--page-bg-end));
+  background-attachment: fixed;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -31,29 +35,124 @@
   pointer-events: none;
 }
 
+/* Everything you can click stays clickable. */
+.main a,
 .navItem {
   pointer-events: auto;
 }
 
 .main {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 4rem 2.5rem 3rem 5rem;
+  /* Same space on both sides as the menu takes, so content is centered in the window. */
+  padding: 0 var(--menu-width) 4rem;
 }
 
+/* First screen: when and where the next Critical Mass is. */
 .hero {
+  min-height: 100vh;
   width: min(100%, 980px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1rem;
+  padding: 11rem 0 3rem;
   text-align: center;
-  gap: 2rem;
+}
+
+.eyebrow {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.nextDate {
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.nextWhere {
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nextFlyer {
+  position: relative;
+  width: min(420px, 90vw);
+  aspect-ratio: 3 / 4;
+  margin-top: 1rem;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
+  pointer-events: auto;
+}
+
+.scrollHint {
+  margin-top: 1.5rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.scrollHint:hover,
+.scrollHint:focus-visible {
+  color: var(--text-primary);
+}
+
+.intro {
+  width: min(100%, 980px);
+  padding: 2rem 0 6rem;
+}
+
+.description {
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: clamp(1.1rem, 1.7vw, 2rem);
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+  text-wrap: pretty;
+  text-align: center;
+}
+
+.rides {
+  width: min(100%, 1040px);
+  scroll-margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sectionTitle {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.allRides {
+  align-self: flex-end;
+  font-weight: 700;
+}
+
+.allRides:hover,
+.allRides:focus-visible {
+  text-decoration: underline;
+}
+
+.empty {
+  color: var(--text-secondary);
 }
 
 .logoContainer {
-  position: fixed;
+  position: absolute;
   top: 1.5rem;
   left: 1.5rem;
   z-index: 10;
@@ -67,7 +166,13 @@
   filter: drop-shadow(0 10px 18px rgba(17, 17, 17, 0.12));
 }
 
+/* On wide screens the menu sits on the right, outside the layout flow. */
 .sidebar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--menu-width);
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
@@ -104,42 +209,44 @@
   opacity: 0.8;
 }
 
-.description {
-  max-width: 760px;
-  font-size: clamp(1.1rem, 1.7vw, 2rem);
-  line-height: 1.45;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: var(--text-primary);
-  text-wrap: pretty;
-  text-align: center;
-}
-
 @media (max-width: 900px) {
   .page {
     grid-template-columns: 1fr;
   }
 
   .main {
-    padding: 2.5rem 1.5rem 1.5rem;
+    padding: 0 1.5rem 3rem;
   }
 
+  /* Menu at the top, next to the logo. */
   .sidebar {
-    padding: 0 1.5rem 2rem;
-    justify-content: flex-start;
+    position: relative;
+    width: auto;
+    order: -1;
+    padding: 1.5rem 1.5rem 0 8.5rem;
+    min-height: 7.5rem;
   }
 
   .nav {
     position: static;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: 0.25rem 1rem;
     padding: 0;
   }
 
   .navItem {
     font-size: 0.95rem;
     min-height: auto;
+  }
+
+  .logo {
+    height: 96px;
+  }
+
+  .hero {
+    min-height: calc(100vh - 7.5rem);
+    padding: 1rem 0 2rem;
   }
 }
 
