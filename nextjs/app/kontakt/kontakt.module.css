@@ -1,0 +1,145 @@
+.intro {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+
+.intro a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.form,
+.success {
+  max-width: 720px;
+  padding: 1.75rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(18, 18, 18, 0.08);
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.nameRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 1rem;
+  border: 0;
+}
+
+.nameRow legend {
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+.nameRow label span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgba(17, 17, 17, 0.68);
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(18, 18, 18, 0.18);
+  background: #fff;
+  color: #121212;
+  font: inherit;
+  font-weight: 400;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: rgba(17, 17, 17, 0.68);
+}
+
+.submit {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: #121212;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.submit:hover {
+  transform: translateY(-1px);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+.success h2 {
+  font-size: 1.5rem;
+  font-weight: var(--display-weight);
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .nameRow {
+    grid-template-columns: 1fr;
+  }
+
+  .form,
+  .success {
+    padding: 1.25rem;
+  }
+}

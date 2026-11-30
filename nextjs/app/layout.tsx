@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import SiteFooter from "./SiteFooter";
 
 // Geometric grotesque with a few quirky details; bold weights pair with the sticker logo.
 const spaceGrotesk = Space_Grotesk({
@@ -22,7 +23,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de" className={spaceGrotesk.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }
