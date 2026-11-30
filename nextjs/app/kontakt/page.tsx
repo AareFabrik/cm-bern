@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SubpageHeader from "../rides/SubpageHeader";
+import SiteChrome from "../SiteChrome";
 import pageStyles from "../rides/[id]/ride.module.css";
 import ContactForm from "./ContactForm";
 import styles from "./kontakt.module.css";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Kontakt – Critical Mass Bern" };
 export default function KontaktPage() {
   return (
     <div className={pageStyles.page}>
-      <SubpageHeader />
+      <SiteChrome />
 
       <main className={pageStyles.main}>
         <Link href="/" className={pageStyles.back}>

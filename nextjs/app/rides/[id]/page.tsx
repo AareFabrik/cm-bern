@@ -6,7 +6,7 @@ import { formatDate, formatMonth, formatTime, WEATHER_LABELS } from "@/lib/forma
 import { getRide } from "@/lib/rides";
 import FlyerImage from "../../FlyerImage";
 import RideMap from "./RideMap";
-import SubpageHeader from "../SubpageHeader";
+import SiteChrome from "../../SiteChrome";
 import rideStyles from "../../rides.module.css";
 import styles from "./ride.module.css";
 
@@ -33,7 +33,7 @@ export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
 
   return (
     <div className={styles.page}>
-      <SubpageHeader />
+      <SiteChrome />
 
       <main className={styles.main}>
         <Link href="/#rides" className={styles.back}>

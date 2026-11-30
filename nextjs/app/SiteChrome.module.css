@@ -1,0 +1,81 @@
+/* Logo and main menu, shared by all pages. Pages reserve var(--menu-width) on the right for the menu. */
+
+/* The logo is as tall as the menu's text, top and bottom lined up with it. */
+.logoContainer {
+  position: absolute;
+  top: 2.2rem;
+  left: 1.5rem;
+  z-index: 10;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 156px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(17, 17, 17, 0.12));
+}
+
+/* Main (colour) logo sits on top of the one-colour logo and fades in on hover */
+.logoHover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.logoContainer:hover .logoHover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoHover {
+    transition: none;
+  }
+}
+
+/* On wide screens the menu sits on the right, outside the layout flow. */
+.sidebar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--menu-width, 220px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 1.5rem 2rem 2.5rem 1rem;
+  /* Let clicks reach the bike pop-ups behind the menu (frontpage). */
+  pointer-events: none;
+}
+
+.sidebar a {
+  pointer-events: auto;
+}
+
+@media (max-width: 900px) {
+  /* Menu at the top, next to the logo. */
+  .sidebar {
+    position: relative;
+    width: auto;
+    order: -1;
+    justify-content: flex-end;
+    padding: 1.5rem 1.5rem 0 8.5rem;
+    min-height: 6rem;
+  }
+
+  .logoContainer {
+    top: 1.5rem;
+  }
+
+  .logo {
+    height: 92px;
+  }
+}
+
+@media (max-width: 560px) {
+  .logo {
+    height: 84px;
+  }
+}

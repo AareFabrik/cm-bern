@@ -27,8 +27,7 @@
   pointer-events: none;
 }
 
-.main,
-.sidebar {
+.main {
   position: relative;
   z-index: 1;
   /* Let clicks reach the bike pop-ups behind the content. */
@@ -134,58 +133,12 @@
   color: var(--text-secondary);
 }
 
-.logoContainer {
-  position: absolute;
-  top: 1.5rem;
-  left: 1.5rem;
-  z-index: 10;
-}
-
-.logo {
-  display: block;
-  width: auto;
-  height: 156px;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(17, 17, 17, 0.12));
-}
-
-/* Main (colour) logo sits on top of the one-colour logo and fades in on hover */
-.logoHover {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.logoContainer:hover .logoHover {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logoHover {
-    transition: none;
-  }
-}
-
-/* On wide screens the menu sits on the right, outside the layout flow. */
-.sidebar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--menu-width);
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 1.5rem 2rem 2.5rem 1rem;
-}
-
 .nav {
   position: sticky;
   top: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.4rem;
   padding: 0.4rem 0.7rem 1.25rem;
   align-items: flex-start;
 }
@@ -194,7 +147,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  min-height: 2.5rem;
+  min-height: 2rem;
   padding: 0.25rem 0.4rem;
   color: rgba(17, 17, 17, 0.9);
   font-size: 1.1rem;
@@ -246,39 +199,38 @@
     padding: 0 1.5rem 3rem;
   }
 
-  /* Menu at the top, next to the logo. */
-  .sidebar {
-    position: relative;
-    width: auto;
-    order: -1;
-    padding: 1.5rem 1.5rem 0 8.5rem;
-    min-height: 7.5rem;
-  }
-
+  /* Same stacked menu as on wide screens, just smaller and right-aligned. */
   .nav {
     position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    gap: 0.15rem;
     padding: 0;
+    align-items: flex-end;
+    text-align: right;
   }
 
   .navItem {
+    justify-content: flex-end;
+    padding-block: 0.1rem;
     font-size: 0.95rem;
     min-height: auto;
   }
 
-  .logo {
-    height: 96px;
+  .navItem:hover,
+  .navItem:focus-visible {
+    transform: translateX(-4px);
   }
 
   .hero {
-    min-height: calc(100vh - 7.5rem);
+    min-height: calc(100vh - 6rem);
     padding: 1rem 0 2rem;
   }
 }
 
 @media (max-width: 560px) {
+  .navItem {
+    font-size: 0.85rem;
+  }
+
   .aboutText {
     font-size: 1rem;
     line-height: 1.5;

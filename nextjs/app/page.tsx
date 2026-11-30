@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from "@/lib/rides";
@@ -7,7 +6,7 @@ import FaqSlideshow from "./FaqSlideshow";
 import FlyerImage from "./FlyerImage";
 import RideCard from "./RideCard";
 import RuleSlideshow from "./RuleSlideshow";
-import SiteNav from "./SiteNav";
+import SiteChrome from "./SiteChrome";
 import WerdeAktiv from "./WerdeAktiv";
 import styles from "./page.module.css";
 import rideStyles from "./rides.module.css";
@@ -91,29 +90,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <div className={styles.logoContainer}>
-        <Image
-          src="/logo.svg"
-          alt="Critical Mass Bern Logo"
-          className={styles.logo}
-          width={220}
-          height={220}
-          priority
-        />
-        <Image
-          src="/logo-hover.svg"
-          alt=""
-          aria-hidden
-          className={`${styles.logo} ${styles.logoHover}`}
-          width={220}
-          height={220}
-          priority
-        />
-      </div>
-
-      <aside className={styles.sidebar}>
-        <SiteNav />
-      </aside>
+      <SiteChrome />
     </div>
   );
 }

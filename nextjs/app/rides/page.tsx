@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPastRides } from "@/lib/rides";
 import RideCard from "../RideCard";
-import SubpageHeader from "./SubpageHeader";
+import SiteChrome from "../SiteChrome";
 import rideStyles from "../rides.module.css";
 import styles from "./[id]/ride.module.css";
 
@@ -15,7 +15,7 @@ export default async function RidesPage() {
 
   return (
     <div className={styles.page}>
-      <SubpageHeader />
+      <SiteChrome />
 
       <main className={styles.main}>
         <Link href="/" className={styles.back}>
