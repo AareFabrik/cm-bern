@@ -223,25 +223,6 @@
   color: var(--text-muted);
 }
 
-.figure {
-  margin-top: 1rem;
-}
-
-.figure img {
-  display: block;
-  width: 100%;
-  max-width: 420px;
-  height: auto;
-  border-radius: 12px;
-  border: 1px solid var(--card-border);
-}
-
-.figure figcaption {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-top: 0.4rem;
-}
-
 /* ---------- Cities ---------- */
 
 .cities {

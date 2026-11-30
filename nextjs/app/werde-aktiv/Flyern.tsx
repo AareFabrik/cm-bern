@@ -27,16 +27,6 @@ export default function Flyern() {
             festtackern. Mit Freund*innen macht es doppelt Spass!
           </li>
         </ol>
-        <figure className={styles.figure}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/flyer/tacker-streifen-a4.jpg"
-            alt="A4-Bogen mit zehn schwarzen Critical-Mass-Bern-Streifen: Sei ein Teil der kritischen Masse, 18:45 Helvetiaplatz, immer am letzten Freitag im Monat."
-            width={1414}
-            height={2000}
-          />
-          <figcaption>Vorlage: 10 Streifen pro A4-Bogen</figcaption>
-        </figure>
         <div className={styles.actions}>
           <a
             className={styles.button}
@@ -75,6 +65,13 @@ export default function Flyern() {
         <div className={styles.actions}>
           <a className={styles.buttonSecondary} href="/logo.svg" download="critical-mass-bern-logo.svg">
             Logo herunterladen
+          </a>
+          <a
+            className={styles.buttonSecondary}
+            href="/logo-hover.svg"
+            download="critical-mass-bern-logo-farbig.svg"
+          >
+            Logo farbig
           </a>
           <a
             className={styles.buttonSecondary}
