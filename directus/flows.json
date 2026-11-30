@@ -5,14 +5,14 @@
       "name": "Critical Maps",
       "icon": "bolt",
       "color": null,
-      "description": "Get locations from critical maps api",
+      "description": "Saves Critical Maps locations around Bern on the last Friday of the month, 18:45–23:59 Swiss time",
       "status": "active",
       "trigger": "schedule",
       "accountability": "all",
       "options": {
-        "cron": "*/15 * * * * *"
+        "cron": "*/15 * 16-23 * * 5"
       },
-      "operation": "fca8fdd0-17d2-40b1-879d-83c3d0b4b565"
+      "operation": "c349205f-1f32-4458-ac39-2137a3fdadc3"
     },
     {
       "id": "e9c13013-d597-4834-898e-46fabedd905c",
@@ -37,7 +37,7 @@
       "name": "check_empty",
       "key": "check_empty",
       "type": "exec",
-      "position_x": 19,
+      "position_x": 51,
       "position_y": 19,
       "options": {
         "code": "module.exports = async function(data) {\n    const result = {{$last}};\n   \n    // Guards\nif(Array.isArray(result) && result.length === 0){return {empty:true};}\n return {empty:false};\n} \n"
@@ -51,7 +51,7 @@
       "name": "Run Script",
       "key": "exec_78imw",
       "type": "exec",
-      "position_x": 19,
+      "position_x": 51,
       "position_y": 35,
       "options": {
         "code": "module.exports = async function(data) {\nif ( typeof data['$last'] === 'object' && data['$last'] !== null && Array.isArray(data['$last'].data)){\n    const locationData = data['$last'].data;\n    //let filteredLocationData = locationData;\n    let filteredLocationData = locationData.filter(\n        (point) =>\n        // square around bern\n        point.latitude > 46905273 &&\n        point.latitude < 47004575 &&\n        point.longitude > 7309598 &&\n        point.longitude < 7555761\n    );\n    var cmEntry = data['read_cm'][0];\n    let new_raw_tracks = cmEntry.raw_tracks;\n    for (const loc of filteredLocationData) {\n        const i = new_raw_tracks.findIndex((e) => e.device === loc.device);\n        if (i > -1) {\n            let newLocations = new_raw_tracks[i].raw_locations;\n            const ix = newLocations.findIndex(\n                (e) => e.timestamp === loc.timestamp\n            );\n\n            if (ix > -1) {\n                // console.log(\"found timestamp\")\n            } else {\n                // console.log(\" timestamp not found\")\n                newLocations.push(loc);\n                new_raw_tracks[i].raw_locations = newLocations;\n            }\n        } else {\n            new_raw_tracks.push({ \"device\": loc.device, \"raw_locations\":[loc] });\n        }\n    }\n    return cmEntry;\n\n    }\nreturn {bla:\"bla\"}\n}"
@@ -65,7 +65,7 @@
       "name": "if_cm_not_empty",
       "key": "if_cm_not_empty",
       "type": "condition",
-      "position_x": 35,
+      "position_x": 67,
       "position_y": 19,
       "options": {
         "filter": {
@@ -81,11 +81,31 @@
       "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
     },
     {
+      "id": "a3baab45-d07d-4e1b-a207-902488d05e9e",
+      "name": "If ride window",
+      "key": "if_ride_window",
+      "type": "condition",
+      "position_x": 19,
+      "position_y": 19,
+      "options": {
+        "filter": {
+          "$last": {
+            "active": {
+              "_eq": true
+            }
+          }
+        }
+      },
+      "resolve": "fca8fdd0-17d2-40b1-879d-83c3d0b4b565",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
       "id": "b74de6a7-3444-45ae-91fe-c61576af8747",
       "name": "Update Data",
       "key": "item_update_3vn0c",
       "type": "item-update",
-      "position_x": 37,
+      "position_x": 69,
       "position_y": 35,
       "options": {
         "permissions": "$trigger",
@@ -105,7 +125,7 @@
       "name": "read_cm",
       "key": "read_cm",
       "type": "item-read",
-      "position_x": 3,
+      "position_x": 35,
       "position_y": 19,
       "options": {
         "permissions": "$trigger",
@@ -121,7 +141,7 @@
             "_and": [
               {
                 "timestamp": {
-                  "_gte": "$NOW(-5 hours)"
+                  "_gte": "$NOW(-6 hours)"
                 }
               },
               {
@@ -142,13 +162,27 @@
       "name": "Webhook / Request URL",
       "key": "request_xugtf",
       "type": "request",
-      "position_x": 3,
+      "position_x": 35,
       "position_y": 35,
       "options": {
         "method": "GET",
         "url": "https://api-cdn.criticalmaps.net/locations"
       },
       "resolve": "9dacb8c0-b78e-4bac-afac-0293cca33268",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "c349205f-1f32-4458-ac39-2137a3fdadc3",
+      "name": "Ride window?",
+      "key": "ride_window",
+      "type": "exec",
+      "position_x": 3,
+      "position_y": 19,
+      "options": {
+        "code": "module.exports = async function (data) {\n    // Only collect on the last Friday of the month, 18:45–23:59 Swiss time.\n    // The server runs in UTC, so convert explicitly.\n    const now = (data && data.now) ? new Date(data.now) : new Date();\n    const p = {};\n    for (const part of new Intl.DateTimeFormat('en-GB', {\n        timeZone: 'Europe/Zurich', year: 'numeric', month: 'numeric', day: 'numeric',\n        weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'\n    }).formatToParts(now)) p[part.type] = part.value;\n    const year = Number(p.year), month = Number(p.month), day = Number(p.day);\n    const minutes = Number(p.hour) * 60 + Number(p.minute);\n    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();\n    const isLastFriday = p.weekday === 'Fri' && day + 7 > daysInMonth;\n    const inTime = minutes >= 18 * 60 + 45; // until 23:59\n    return { active: isLastFriday && inTime, zurich_time: `${p.weekday} ${year}-${month}-${day} ${p.hour}:${p.minute}` };\n}"
+      },
+      "resolve": "a3baab45-d07d-4e1b-a207-902488d05e9e",
       "reject": null,
       "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
     },
