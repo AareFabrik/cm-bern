@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from "@/lib/rides";
 import BikePopups from "./BikePopups";
+import FaqSlideshow from "./FaqSlideshow";
 import FlyerImage from "./FlyerImage";
 import RideCard from "./RideCard";
 import RuleSlideshow from "./RuleSlideshow";
@@ -79,6 +80,10 @@ export default async function Home() {
             hat das Sagen.
           </p>
           <RuleSlideshow />
+          <h3 id="faq" className={styles.subTitle}>
+            Häufige Fragen
+          </h3>
+          <FaqSlideshow />
         </section>
       </main>
 
