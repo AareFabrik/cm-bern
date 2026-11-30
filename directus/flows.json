@@ -1,0 +1,216 @@
+{
+  "flows": [
+    {
+      "id": "0d49d2f9-36a3-4c63-a021-499e04481183",
+      "name": "Critical Maps",
+      "icon": "bolt",
+      "color": null,
+      "description": "Get locations from critical maps api",
+      "status": "active",
+      "trigger": "schedule",
+      "accountability": "all",
+      "options": {
+        "cron": "*/15 * * * * *"
+      },
+      "operation": "fca8fdd0-17d2-40b1-879d-83c3d0b4b565"
+    },
+    {
+      "id": "e9c13013-d597-4834-898e-46fabedd905c",
+      "name": "convert_raw_tracks",
+      "icon": "bolt",
+      "color": null,
+      "description": null,
+      "status": "active",
+      "trigger": "manual",
+      "accountability": "all",
+      "options": {
+        "collections": [
+          "critical_maps"
+        ]
+      },
+      "operation": "53e4f6de-6c73-4216-a35c-b7ba09f23b03"
+    }
+  ],
+  "operations": [
+    {
+      "id": "91927acb-d1c0-4e3b-81ae-e06a7a88eeac",
+      "name": "check_empty",
+      "key": "check_empty",
+      "type": "exec",
+      "position_x": 19,
+      "position_y": 19,
+      "options": {
+        "code": "module.exports = async function(data) {\n    const result = {{$last}};\n   \n    // Guards\nif(Array.isArray(result) && result.length === 0){return {empty:true};}\n return {empty:false};\n} \n"
+      },
+      "resolve": "c3d94b40-99c3-4b31-87e4-2d1ff1dc6c4d",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "9dacb8c0-b78e-4bac-afac-0293cca33268",
+      "name": "Run Script",
+      "key": "exec_78imw",
+      "type": "exec",
+      "position_x": 19,
+      "position_y": 35,
+      "options": {
+        "code": "module.exports = async function(data) {\nif ( typeof data['$last'] === 'object' && data['$last'] !== null && Array.isArray(data['$last'].data)){\n    const locationData = data['$last'].data;\n    //let filteredLocationData = locationData;\n    let filteredLocationData = locationData.filter(\n        (point) =>\n        // square around bern\n        point.latitude > 46905273 &&\n        point.latitude < 47004575 &&\n        point.longitude > 7309598 &&\n        point.longitude < 7555761\n    );\n    var cmEntry = data['read_cm'][0];\n    let new_raw_tracks = cmEntry.raw_tracks;\n    for (const loc of filteredLocationData) {\n        const i = new_raw_tracks.findIndex((e) => e.device === loc.device);\n        if (i > -1) {\n            let newLocations = new_raw_tracks[i].raw_locations;\n            const ix = newLocations.findIndex(\n                (e) => e.timestamp === loc.timestamp\n            );\n\n            if (ix > -1) {\n                // console.log(\"found timestamp\")\n            } else {\n                // console.log(\" timestamp not found\")\n                newLocations.push(loc);\n                new_raw_tracks[i].raw_locations = newLocations;\n            }\n        } else {\n            new_raw_tracks.push({ \"device\": loc.device, \"raw_locations\":[loc] });\n        }\n    }\n    return cmEntry;\n\n    }\nreturn {bla:\"bla\"}\n}"
+      },
+      "resolve": "b74de6a7-3444-45ae-91fe-c61576af8747",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "c3d94b40-99c3-4b31-87e4-2d1ff1dc6c4d",
+      "name": "if_cm_not_empty",
+      "key": "if_cm_not_empty",
+      "type": "condition",
+      "position_x": 35,
+      "position_y": 19,
+      "options": {
+        "filter": {
+          "$last": {
+            "empty": {
+              "_eq": false
+            }
+          }
+        }
+      },
+      "resolve": "58270c14-29e1-43f8-ba8a-181e9fc44516",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "b74de6a7-3444-45ae-91fe-c61576af8747",
+      "name": "Update Data",
+      "key": "item_update_3vn0c",
+      "type": "item-update",
+      "position_x": 37,
+      "position_y": 35,
+      "options": {
+        "permissions": "$trigger",
+        "emitEvents": false,
+        "collection": "critical_maps",
+        "payload": "{{$last}}",
+        "key": [
+          "{{$last.id}}"
+        ]
+      },
+      "resolve": null,
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "fca8fdd0-17d2-40b1-879d-83c3d0b4b565",
+      "name": "read_cm",
+      "key": "read_cm",
+      "type": "item-read",
+      "position_x": 3,
+      "position_y": 19,
+      "options": {
+        "permissions": "$trigger",
+        "emitEvents": false,
+        "collection": "critical_maps",
+        "query": {
+          "fields": [
+            "*",
+            "raw_tracks.*",
+            "raw_tracks.raw_locations.*"
+          ],
+          "filter": {
+            "_and": [
+              {
+                "timestamp": {
+                  "_gte": "$NOW(-5 hours)"
+                }
+              },
+              {
+                "timestamp": {
+                  "_lte": "$NOW"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "resolve": "91927acb-d1c0-4e3b-81ae-e06a7a88eeac",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "58270c14-29e1-43f8-ba8a-181e9fc44516",
+      "name": "Webhook / Request URL",
+      "key": "request_xugtf",
+      "type": "request",
+      "position_x": 3,
+      "position_y": 35,
+      "options": {
+        "method": "GET",
+        "url": "https://api-cdn.criticalmaps.net/locations"
+      },
+      "resolve": "9dacb8c0-b78e-4bac-afac-0293cca33268",
+      "reject": null,
+      "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "01808f4e-901f-4a57-a2e7-97b1514bbc89",
+      "name": "Run Script",
+      "key": "exec_ofd0i",
+      "type": "exec",
+      "position_x": 37,
+      "position_y": 1,
+      "options": {
+        "code": "module.exports = async function(data) {\n    // Do something...\n    let cm_entry = {{$last}}\nlet converted_tracks = {\n    \"type\": \"MultiLineString\",\n    \"coordinates\": []\n};\nfor (const raw_track of cm_entry.raw_tracks) {\n    let sorted_locations = raw_track.raw_locations.sort((locationA, locationB) => locationA.timestamp - locationB.timestamp);\n    converted_tracks.coordinates.push(sorted_locations.map((loc) => [loc.longitude/1000000,loc.latitude/1000000]));\n    //converted_tracks.coordinates = converted_tracks.coordinates.filter((item, index) => converted_tracks.coordinates.indexOf([item.latitude,item.longitude]) === index);\n}\ncm_entry.tracks = converted_tracks;\nreturn cm_entry;\n}"
+      },
+      "resolve": "13e08cbc-5fde-42fa-949b-ed96566c50d6",
+      "reject": null,
+      "flow": "e9c13013-d597-4834-898e-46fabedd905c"
+    },
+    {
+      "id": "53e4f6de-6c73-4216-a35c-b7ba09f23b03",
+      "name": "Read Data",
+      "key": "item_read_ossya",
+      "type": "item-read",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "permissions": "$trigger",
+        "emitEvents": false,
+        "collection": "critical_maps",
+        "key": [
+          "{{$last.body.keys[0]}}"
+        ],
+        "query": {
+          "fields": [
+            "*",
+            "raw_tracks.*",
+            "raw_tracks.raw_locations.*"
+          ]
+        }
+      },
+      "resolve": "01808f4e-901f-4a57-a2e7-97b1514bbc89",
+      "reject": null,
+      "flow": "e9c13013-d597-4834-898e-46fabedd905c"
+    },
+    {
+      "id": "13e08cbc-5fde-42fa-949b-ed96566c50d6",
+      "name": "update_cm_entry",
+      "key": "update_cm_entry",
+      "type": "item-update",
+      "position_x": 55,
+      "position_y": 1,
+      "options": {
+        "permissions": "$trigger",
+        "emitEvents": false,
+        "collection": "critical_maps",
+        "key": [
+          "{{$last.id}}"
+        ],
+        "payload": "{{$last}}"
+      },
+      "resolve": null,
+      "reject": null,
+      "flow": "e9c13013-d597-4834-898e-46fabedd905c"
+    }
+  ]
+}

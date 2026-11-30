@@ -101,8 +101,8 @@ jobs:
       - name: Upload stack config
         run: |
           ssh server "mkdir -p '$DEPLOY_PATH'"
-          scp deploy/docker-compose.yml deploy/deploy.sh "server:$DEPLOY_PATH/"
-          scp directus/schema.yaml "server:$DEPLOY_PATH/schema.yaml"
+          scp deploy/docker-compose.yml deploy/deploy.sh deploy/apply-flows.sql "server:$DEPLOY_PATH/"
+          scp directus/schema.yaml directus/flows.json "server:$DEPLOY_PATH/"
 
       - name: Pull and restart
         run: |
