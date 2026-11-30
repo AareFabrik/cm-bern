@@ -1,0 +1,98 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { formatDate, formatMonth, formatTime, WEATHER_LABELS } from "@/lib/format";
+import { getRide } from "@/lib/rides";
+import FlyerImage from "../../FlyerImage";
+import RideMap from "./RideMap";
+import SubpageHeader from "../SubpageHeader";
+import rideStyles from "../../rides.module.css";
+import styles from "./ride.module.css";
+
+export const dynamic = "force-dynamic";
+
+async function loadRide(params: Promise<{ id: string }>) {
+  const { id } = await params;
+  const rideId = Number(id);
+  return Number.isInteger(rideId) ? getRide(rideId) : null;
+}
+
+export async function generateMetadata({ params }: PageProps<"/rides/[id]">): Promise<Metadata> {
+  const ride = await loadRide(params);
+  return { title: ride ? `Critical Mass ${formatMonth(ride.timestamp)} – Bern` : "Ride nicht gefunden" };
+}
+
+export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
+  const ride = await loadRide(params);
+  if (!ride) notFound();
+
+  const month = formatMonth(ride.timestamp);
+  const weather = ride.weather ? WEATHER_LABELS[ride.weather] : null;
+  const hasRoute = ride.route.some((line) => line.length > 1);
+
+  return (
+    <div className={styles.page}>
+      <SubpageHeader />
+
+      <main className={styles.main}>
+        <Link href="/#rides" className={styles.back}>
+          ← Alle Rides
+        </Link>
+
+        <h1 className={styles.title}>Critical Mass {month}</h1>
+        {ride.title && ride.title !== month && <p className={styles.subtitle}>{ride.title}</p>}
+
+        <div className={styles.layout}>
+          <div className={styles.flyer}>
+            <FlyerImage
+              rideId={ride.id}
+              hasFlyer={Boolean(ride.flyerId)}
+              alt={`Flyer der Critical Mass ${month}`}
+              width={960}
+              sizes="(max-width: 800px) 100vw, 380px"
+              priority
+            />
+          </div>
+
+          <div className={styles.details}>
+            <dl className={styles.facts}>
+              <div className={styles.fact}>
+                <dt>Datum</dt>
+                <dd>
+                  {formatDate(ride.timestamp)}, {formatTime(ride.timestamp)} Uhr
+                </dd>
+              </div>
+              {ride.meetingPoint && (
+                <div className={styles.fact}>
+                  <dt>Treffpunkt</dt>
+                  <dd>{ride.meetingPoint}</dd>
+                </div>
+              )}
+              <div className={styles.fact}>
+                <dt>Wetter</dt>
+                <dd>{weather ? `${weather.icon} ${weather.label}` : "Keine Angabe"}</dd>
+              </div>
+              <div className={styles.fact}>
+                <dt>Teilnehmende</dt>
+                <dd>{ride.participants != null ? ride.participants.toLocaleString("de-CH") : "Keine Angabe"}</dd>
+              </div>
+            </dl>
+
+            {ride.text && <p className={styles.text}>{ride.text}</p>}
+          </div>
+        </div>
+
+        <section className={styles.routeSection} aria-labelledby="route-title">
+          <h2 id="route-title" className={styles.sectionTitle}>
+            Route
+          </h2>
+          {hasRoute ? (
+            <RideMap route={ride.route} />
+          ) : (
+            <p className={rideStyles.cardMonth}>Für diesen Ride ist keine Route erfasst.</p>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}

@@ -9,6 +9,8 @@ services:
     restart: unless-stopped
     environment:
       DIRECTUS_API_KEY: ${DIRECTUS_API_KEY}
+      # The Next.js server loads rides and flyers from Directus over the Docker network.
+      DIRECTUS_URL: http://directus:8055
     # Only reachable from the server; the host's nginx proxies to it.
     ports:
       - 127.0.0.1:${WEB_PORT:-3000}:3000

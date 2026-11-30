@@ -1,0 +1,158 @@
+/* Ride pages: /rides and /rides/[id]. */
+
+.page {
+  --text-primary: #121212;
+  --text-secondary: rgba(17, 17, 17, 0.68);
+
+  min-height: 100vh;
+  color: var(--text-primary);
+  background: linear-gradient(135deg, #fef3c7, #cfe8ff, #d9f99d);
+  background-attachment: fixed;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.5rem 2rem 0;
+}
+
+.header nav {
+  position: static;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 96px;
+  filter: drop-shadow(0 10px 18px rgba(17, 17, 17, 0.12));
+}
+
+.main {
+  width: min(100% - 3rem, 1040px);
+  margin: 0 auto;
+  padding: 2rem 0 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.back {
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.back:hover,
+.back:focus-visible {
+  color: var(--text-primary);
+}
+
+.title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.subtitle {
+  margin-top: -0.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 0.5rem;
+}
+
+.flyer {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.fact {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.fact dt {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.fact dd {
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.routeSection {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sectionTitle {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.map {
+  height: min(60vh, 520px);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
+}
+
+@media (max-width: 800px) {
+  .header {
+    padding: 1rem 1rem 0;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .flyer {
+    width: min(100%, 380px);
+  }
+}

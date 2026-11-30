@@ -136,7 +136,7 @@ export default function BikePopups() {
               if (el) elements.current.set(bike.id, el);
               else elements.current.delete(bike.id);
             }}
-            aria-label="Bicycle – click for five more"
+            aria-label="Velo – klick für fünf weitere"
             onClick={() => handleClick(bike.id)}
             onAnimationEnd={() => remove(bike.id)}
           >

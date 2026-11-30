@@ -295,6 +295,46 @@ fields:
       foreign_key_table: null
       foreign_key_column: null
   - collection: critical_maps
+    field: meeting_point
+    type: string
+    meta:
+      collection: critical_maps
+      conditions: null
+      display: null
+      display_options: null
+      field: meeting_point
+      group: null
+      hidden: false
+      interface: input
+      note: Treffpunkt und Startzeit dieser Ausfahrt
+      options: null
+      readonly: false
+      required: false
+      searchable: true
+      sort: 11
+      special: null
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: meeting_point
+      table: critical_maps
+      data_type: character varying
+      default_value: null
+      max_length: 255
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
+  - collection: critical_maps
     field: number_of_participants
     type: integer
     meta:
