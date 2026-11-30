@@ -25,7 +25,7 @@ export default async function RidesPage() {
         {rides.length > 0 ? (
           <div className={rideStyles.grid}>
             {rides.map((ride) => (
-              <RideCard key={ride.id} ride={ride} />
+              <RideCard key={ride.id} ride={ride} fromAllRides />
             ))}
           </div>
         ) : (

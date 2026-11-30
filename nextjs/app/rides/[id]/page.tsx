@@ -24,9 +24,15 @@ export async function generateMetadata({ params }: PageProps<"/rides/[id]">): Pr
   return { title: ride ? `Critical Mass ${formatMonth(ride.timestamp)} – Bern` : "Ride nicht gefunden" };
 }
 
-export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
+export default async function RidePage({ params, searchParams }: PageProps<"/rides/[id]">) {
   const ride = await loadRide(params);
   if (!ride) notFound();
+
+  // Opened from the all-rides page → back to it; otherwise (frontpage, direct link) → home.
+  const fromAllRides = (await searchParams).von === "alle-rides";
+  const back = fromAllRides
+    ? { href: "/rides", label: "← Alle Rides" }
+    : { href: "/#rides", label: "← Home" };
 
   const month = formatMonth(ride.timestamp);
   const weather = ride.weather ? WEATHER_LABELS[ride.weather] : null;
@@ -37,8 +43,8 @@ export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
       <SiteChrome />
 
       <main className={styles.main}>
-        <Link href="/#rides" className={styles.back}>
-          ← Alle Rides
+        <Link href={back.href} className={styles.back}>
+          {back.label}
         </Link>
 
         <h1 className={styles.title}>Critical Mass {month}</h1>

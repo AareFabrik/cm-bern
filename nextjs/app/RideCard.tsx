@@ -4,11 +4,15 @@ import type { Ride } from "@/lib/rides";
 import FlyerImage from "./FlyerImage";
 import styles from "./rides.module.css";
 
-/** A past ride: its flyer and month, linking to the ride's detail page. */
-export default function RideCard({ ride }: { ride: Ride }) {
+/**
+ * A past ride: its flyer and month, linking to the ride's detail page.
+ * `fromAllRides` tells the detail page to point its back link at /rides.
+ */
+export default function RideCard({ ride, fromAllRides = false }: { ride: Ride; fromAllRides?: boolean }) {
   const month = formatMonth(ride.timestamp);
+  const href = fromAllRides ? `/rides/${ride.id}?von=alle-rides` : `/rides/${ride.id}`;
   return (
-    <Link href={`/rides/${ride.id}`} className={styles.card}>
+    <Link href={href} className={styles.card}>
       <div className={styles.cardFlyer}>
         <FlyerImage
           rideId={ride.id}
