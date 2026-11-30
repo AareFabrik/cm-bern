@@ -22,11 +22,11 @@ jobs:
       run:
         working-directory: nextjs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: nextjs/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
@@ -48,7 +48,7 @@ jobs:
     outputs:
       repo: ${{ steps.name.outputs.repo }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: name
         run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}/web" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
@@ -74,14 +74,14 @@ jobs:
     name: Deploy to server
     needs: image
     runs-on: ubuntu-latest
-    environment: production
+    environment: prod
     permissions:
       contents: read
       packages: read
     env:
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/srv/cm-bern' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure SSH
         run: |

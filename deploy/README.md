@@ -76,7 +76,7 @@ ssh-keygen -t ed25519 -N "" -C "github-deploy" -f ./cm-bern-deploy
 
 ## GitHub settings
 
-Go to **Settings → Environments → New environment** and name it `production`. Optionally restrict it to the `main` branch. Add these **environment secrets**:
+Go to **Settings → Environments → New environment** and name it `prod`. Optionally restrict it to the `main` branch. Add these **environment secrets**:
 
 | Secret            | Value                                             |
 | ----------------- | ------------------------------------------------- |
