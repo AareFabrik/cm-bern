@@ -31,8 +31,8 @@ export function formatMonth(date: Date | string): string {
   }).format(new Date(date));
 }
 
-export const WEATHER_LABELS: Record<Weather, { label: string; icon: string }> = {
-  sunny: { label: "Sonnig", icon: "☀️" },
-  cloudy: { label: "Bewölkt", icon: "☁️" },
-  rainy: { label: "Regnerisch", icon: "🌧️" },
+export const WEATHER_LABELS: Record<Weather, { label: string; icon: "sun" | "cloud" | "rain" }> = {
+  sunny: { label: "Sonnig", icon: "sun" },
+  cloudy: { label: "Bewölkt", icon: "cloud" },
+  rainy: { label: "Regnerisch", icon: "rain" },
 };

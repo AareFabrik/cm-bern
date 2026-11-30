@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "api": "node ./bin/generateApi.mjs",
-    "icons": "node ./bin/fetchBikeIcons.mjs"
+    "icons": "node ./bin/fetchBikeIcons.mjs && node ./bin/drawHandIcons.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4",

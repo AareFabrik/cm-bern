@@ -1,26 +1,33 @@
+import type { ComponentType } from "react";
+import HandIcon from "./HandIcon";
+import type { HandIconName } from "./handIcons";
+import { BIKE_COLORS } from "./palette";
 import AndereStaedte from "./werde-aktiv/AndereStaedte";
 import Flyern from "./werde-aktiv/Flyern";
 import WagenBauen from "./werde-aktiv/WagenBauen";
 import styles from "./werde-aktiv/aktiv.module.css";
 
-const guides = [
+const guides: { id: string; icon: HandIconName; color: string; title: string; teaser: string; Content: ComponentType }[] = [
   {
     id: "flyern",
-    icon: "📣",
+    icon: "megaphone",
+    color: BIKE_COLORS[4],
     title: "Flyern & Tackern",
     teaser: "Flyer drucken, Streifen an Velos tackern oder einen eigenen gestalten.",
     Content: Flyern,
   },
   {
     id: "wagen-bauen",
-    icon: "🛠️",
+    icon: "tools",
+    color: BIKE_COLORS[5],
     title: "Wagen bauen",
     teaser: "Regeln, Gewicht und Strom für deinen geschmückten Veloanhänger.",
     Content: WagenBauen,
   },
   {
     id: "andere-staedte",
-    icon: "🗺️",
+    icon: "map",
+    color: BIKE_COLORS[6],
     title: "Andere Städte",
     teaser: "Treffpunkte und Zeiten der Critical Mass in der ganzen Schweiz.",
     Content: AndereStaedte,
@@ -48,9 +55,7 @@ export default function WerdeAktiv({
 
       <div className={styles.grid}>
         <article className={styles.card}>
-          <span className={styles.cardIcon} aria-hidden>
-            📅
-          </span>
+          <HandIcon name="calendar" className={styles.cardIcon} style={{ color: BIKE_COLORS[1] }} />
           <h3>Verpasse nie eine CM</h3>
           <p>
             Immer am letzten Freitag im Monat, 18:45 auf dem Helvetiaplatz. Lade die Kalenderdatei
@@ -64,9 +69,7 @@ export default function WerdeAktiv({
         </article>
 
         <article className={styles.card}>
-          <span className={styles.cardIcon} aria-hidden>
-            💬
-          </span>
+          <HandIcon name="chat" className={styles.cardIcon} style={{ color: BIKE_COLORS[2] }} />
           <h3>Vernetze dich</h3>
           <p>
             Tausche dich mit anderen Velofahrer*innen aus, finde Leute für Aktionen oder frag
@@ -88,9 +91,7 @@ export default function WerdeAktiv({
         </article>
 
         <article className={styles.card}>
-          <span className={styles.cardIcon} aria-hidden>
-            🧒
-          </span>
+          <HandIcon name="child" className={styles.cardIcon} style={{ color: BIKE_COLORS[3] }} />
           <h3>Kidical Mass</h3>
           <p>Die Critical Mass für Kinder – sicher und gemeinsam durch die Stadt.</p>
           <div className={styles.actions}>
@@ -107,12 +108,10 @@ export default function WerdeAktiv({
       </div>
 
       <div className={styles.guides}>
-        {guides.map(({ id, icon, title, teaser, Content }) => (
+        {guides.map(({ id, icon, color, title, teaser, Content }) => (
           <details key={id} id={id} className={styles.guide}>
             <summary className={styles.guideSummary}>
-              <span className={styles.cardIcon} aria-hidden>
-                {icon}
-              </span>
+              <HandIcon name={icon} className={styles.cardIcon} style={{ color }} />
               <span className={styles.guideText}>
                 <span className={styles.guideTitle}>{title}</span>
                 <span className={styles.guideTeaser}>{teaser}</span>

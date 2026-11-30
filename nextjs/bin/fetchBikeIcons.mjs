@@ -1,11 +1,13 @@
-// Downloads the bike icons used by the frontpage pop-ups from the Iconify API
-// and writes them to app/bikeIcons.ts, so the site needs no icon CDN at runtime.
+// Downloads the bike icons used by the frontpage pop-ups from the Iconify API,
+// redraws them in a hand-drawn style (see handDrawn.mjs) and writes them to
+// app/bikeIcons.ts, so the site needs no icon CDN at runtime.
 //
 // Usage: pnpm icons
 //
 // Only sets whose licence needs no visible credit on the page are used.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
+import { handDraw } from "./handDrawn.mjs";
 
 const ICON_SETS = {
   // Pictogrammers Material Design Icons — Apache-2.0
@@ -113,6 +115,8 @@ for (const [prefix, names] of Object.entries(ICON_SETS)) {
     // Flip horizontally around the centre of the viewBox.
     if (MIRROR.has(id))
       body = `<g transform="translate(${2 * left + width} 0) scale(-1 1)">${body}</g>`;
+    // Redraw the clean icon so it looks drawn by hand.
+    body = handDraw(id, viewBox, body);
     icons.push({ id, viewBox, body });
   }
 }

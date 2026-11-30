@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import HandIcon from "@/app/HandIcon";
 import { formatDate, formatMonth, formatTime, WEATHER_LABELS } from "@/lib/format";
 import { getRide } from "@/lib/rides";
 import FlyerImage from "../../FlyerImage";
@@ -70,7 +71,15 @@ export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
               )}
               <div className={styles.fact}>
                 <dt>Wetter</dt>
-                <dd>{weather ? `${weather.icon} ${weather.label}` : "Keine Angabe"}</dd>
+                <dd>
+                  {weather ? (
+                    <>
+                      <HandIcon name={weather.icon} className={styles.weatherIcon} /> {weather.label}
+                    </>
+                  ) : (
+                    "Keine Angabe"
+                  )}
+                </dd>
               </div>
               <div className={styles.fact}>
                 <dt>Teilnehmende</dt>
