@@ -29,6 +29,7 @@ services:
     volumes:
       - ./directus/uploads:/directus/uploads
       - ./directus/extensions:/directus/extensions
+      - ./schema.yaml:/directus/schema.yaml:ro
     depends_on:
       - DB
 

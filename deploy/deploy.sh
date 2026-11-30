@@ -14,5 +14,16 @@ fi
 compose() { docker compose --env-file .env --env-file image.env "$@"; }
 compose pull
 compose up -d --remove-orphans
+
+# Apply the data model from the repo (directus/schema.yaml). Retries until Directus is up.
+echo "Applying Directus schema..."
+for i in $(seq 1 30); do
+  if compose exec -T directus npx directus schema apply --yes /directus/schema.yaml; then
+    break
+  fi
+  [[ $i -eq 30 ]] && { echo "Directus schema apply failed" >&2; exit 1; }
+  sleep 5
+done
+
 docker image prune -f
 compose ps
