@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "api": "node ./bin/generateApi.mjs"
+    "api": "node ./bin/generateApi.mjs",
+    "icons": "node ./bin/fetchBikeIcons.mjs"
   },
   "dependencies": {
     "next": "16.2.4",

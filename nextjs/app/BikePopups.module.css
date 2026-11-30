@@ -1,0 +1,78 @@
+.layer {
+  --cursor-tilt: 0deg;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bike {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+  animation: popInOut var(--life) ease-in-out forwards;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bike:hover,
+.bike:focus-visible {
+  animation-play-state: paused;
+  filter: drop-shadow(0 4px 8px rgba(17, 17, 17, 0.25));
+}
+
+.bike:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  rotate: var(--cursor-tilt);
+}
+
+@keyframes popInOut {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  18% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  78% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    rotate: none;
+  }
+
+  @keyframes popInOut {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+    18%,
+    78% {
+      opacity: 0.85;
+      transform: translate(-50%, -50%);
+    }
+  }
+}
