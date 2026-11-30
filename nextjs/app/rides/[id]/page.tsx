@@ -5,6 +5,7 @@ import HandIcon from "@/app/HandIcon";
 import { formatDate, formatMonth, formatTime, WEATHER_LABELS } from "@/lib/format";
 import { getRide } from "@/lib/rides";
 import FlyerImage from "../../FlyerImage";
+import RideGallery from "./RideGallery";
 import RideMap from "./RideMap";
 import SiteChrome from "../../SiteChrome";
 import rideStyles from "../../rides.module.css";
@@ -44,16 +45,21 @@ export default async function RidePage({ params }: PageProps<"/rides/[id]">) {
         {ride.title && ride.title !== month && <p className={styles.subtitle}>{ride.title}</p>}
 
         <div className={styles.layout}>
-          <div className={styles.flyer}>
-            <FlyerImage
-              rideId={ride.id}
-              hasFlyer={Boolean(ride.flyerId)}
-              alt={`Flyer der Critical Mass ${month}`}
-              width={960}
-              sizes="(max-width: 800px) 100vw, 380px"
-              priority
-            />
-          </div>
+          {ride.media.length > 0 ? (
+            <div className={styles.gallery}>
+              <RideGallery rideId={ride.id} media={ride.media} label={`Critical Mass ${month}`} />
+            </div>
+          ) : (
+            <div className={styles.flyer}>
+              <FlyerImage
+                rideId={ride.id}
+                hasFlyer={false}
+                alt={`Flyer der Critical Mass ${month}`}
+                width={960}
+                sizes="(max-width: 800px) 100vw, 380px"
+              />
+            </div>
+          )}
 
           <div className={styles.details}>
             <dl className={styles.facts}>

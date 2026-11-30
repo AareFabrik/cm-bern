@@ -1,0 +1,185 @@
+/* Image and video gallery on /rides/[id]. */
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #161616;
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
+}
+
+.stageButton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #121212;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.25);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+
+.arrow:hover,
+.arrow:focus-visible {
+  opacity: 1;
+}
+
+.prev {
+  left: 0.6rem;
+}
+
+.next {
+  right: 0.6rem;
+}
+
+.counter {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(17, 17, 17, 0.6);
+  pointer-events: none;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #161616;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.thumb:hover,
+.thumb:focus-visible {
+  opacity: 1;
+}
+
+.thumb[aria-current="true"] {
+  border-color: #121212;
+  opacity: 1;
+}
+
+.thumbMedia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.playBadge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(10, 10, 10, 0.94);
+}
+
+.lightbox::backdrop {
+  background: transparent;
+}
+
+.lightboxContent {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 4rem;
+}
+
+.lightboxMedia {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.close {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  color: #121212;
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .lightboxContent {
+    padding: 3.5rem 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .thumb {
+    transition: none;
+  }
+}
