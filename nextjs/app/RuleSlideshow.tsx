@@ -38,7 +38,7 @@ const RULES: Rule[] = [
     title: "Corken",
     text: (
       <>
-        <mark>Zur Sicherheit aller</mark> verhindert das Einfahren von Autos in den Verband.
+        <mark>Zur Sicherheit aller</mark>, Corker*innen verhindern das Einfahren von Autos in den Verband.
       </>
     ),
     Scene: CorkScene,

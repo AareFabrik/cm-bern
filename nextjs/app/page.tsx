@@ -48,15 +48,6 @@ export default async function Home() {
           </a>
         </section>
 
-        <section className={styles.intro}>
-          <p className={styles.description}>
-            Critical Mass ist eine gemeinsame Velofahrt und ein fröhlicher Protest am
-            letzten Freitag jedes Monats – in Städten auf der ganzen Welt. Bring dein Velo
-            oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
-            hat das Sagen.
-          </p>
-        </section>
-
         <section id="rides" className={styles.rides} aria-labelledby="rides-title">
           <h2 id="rides-title" className={styles.sectionTitle}>
             Bern Rides
@@ -81,8 +72,11 @@ export default async function Home() {
           <h2 id="ueber-critical-mass-title" className={styles.sectionTitle}>
             Über Critical Mass
           </h2>
-          <p className={styles.sectionIntro}>
-            Damit die Fahrt für alle sicher und entspannt bleibt, halten wir uns an ein paar einfache Regeln.
+          <p className={styles.aboutText}>
+            Critical Mass ist eine gemeinsame Velofahrt und ein fröhlicher Protest am
+            letzten Freitag jedes Monats – in Städten auf der ganzen Welt. Bring dein Velo
+            oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
+            hat das Sagen.
           </p>
           <RuleSlideshow />
         </section>
