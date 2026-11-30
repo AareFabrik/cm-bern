@@ -8,6 +8,7 @@ import FlyerImage from "./FlyerImage";
 import RideCard from "./RideCard";
 import RuleSlideshow from "./RuleSlideshow";
 import SiteNav from "./SiteNav";
+import WerdeAktiv from "./WerdeAktiv";
 import styles from "./page.module.css";
 import rideStyles from "./rides.module.css";
 
@@ -44,9 +45,6 @@ export default async function Home() {
               />
             </div>
           )}
-          <a href="#rides" className={styles.scrollHint}>
-            Vergangene Rides ↓
-          </a>
         </section>
 
         <section id="rides" className={styles.rides} aria-labelledby="rides-title">
@@ -75,14 +73,20 @@ export default async function Home() {
           </h2>
           <p className={styles.aboutText}>
             Critical Mass ist eine gemeinsame Velofahrt und ein fröhlicher Protest am
-            letzten Freitag jedes Monats – in Städten auf der ganzen Welt. Bring dein Velo
+            letzten Freitag jedes Monats – in Städten auf der ganzen Welt und auch in deiner
+            Stadt Bern. Bring dein Velo
             oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
             hat das Sagen.
           </p>
           <RuleSlideshow />
-          <h3 id="faq" className={styles.subTitle}>
+        </section>
+
+        <WerdeAktiv className={styles.werdeAktiv} titleClassName={styles.sectionTitle} />
+
+        <section id="faq" className={styles.faq} aria-labelledby="faq-title">
+          <h2 id="faq-title" className={styles.sectionTitle}>
             Häufige Fragen
-          </h3>
+          </h2>
           <FaqSlideshow />
         </section>
       </main>

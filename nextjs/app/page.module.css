@@ -41,6 +41,11 @@
   pointer-events: auto;
 }
 
+/* Text stays selectable; only the empty space around it lets clicks through to the bikes. */
+.main :is(h1, h2, h3, h4, h5, p, li, figcaption) {
+  pointer-events: auto;
+}
+
 .main {
   min-width: 0;
   display: flex;
@@ -98,16 +103,7 @@
   pointer-events: auto;
 }
 
-.scrollHint {
-  margin-top: 1.5rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
 
-.scrollHint:hover,
-.scrollHint:focus-visible {
-  color: var(--text-primary);
-}
 
 .rides {
   width: min(100%, 1040px);
@@ -214,12 +210,14 @@
   opacity: 0.8;
 }
 
-.about {
+.about,
+.werdeAktiv,
+.faq {
   width: min(100%, 1040px);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding-top: 6rem;
+  padding-top: 10rem;
   scroll-margin-top: 2rem;
 }
 
@@ -232,16 +230,14 @@
   text-wrap: pretty;
 }
 
-.subTitle {
-  margin-top: 3rem;
-  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
-  font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
-  letter-spacing: -0.02em;
-  scroll-margin-top: 2rem;
-}
 
 @media (max-width: 900px) {
+  .about,
+  .werdeAktiv,
+  .faq {
+    padding-top: 6rem;
+  }
+
   .page {
     grid-template-columns: minmax(0, 1fr);
   }

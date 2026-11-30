@@ -8,7 +8,7 @@ export default function SubpageHeader() {
   return (
     <header className={styles.header}>
       <Link href="/" aria-label="Zur Startseite">
-        <Image src="/logo.png" alt="Critical Mass Bern Logo" className={styles.logo} width={220} height={220} priority />
+        <Image src="/logo.svg" alt="Critical Mass Bern Logo" className={styles.logo} width={220} height={220} priority />
       </Link>
       <SiteNav />
     </header>
