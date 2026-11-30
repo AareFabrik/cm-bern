@@ -1,0 +1,12 @@
+# Caddy obtains and renews HTTPS certificates automatically.
+# Both domains must have DNS A/AAAA records pointing at the server.
+
+{$WEB_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+{$CMS_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy directus:8055
+}
