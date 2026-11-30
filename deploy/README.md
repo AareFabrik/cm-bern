@@ -5,10 +5,15 @@ Every push to `main` runs [`.github/workflows/deploy.yml`](../.github/workflows/
 1. **Lint & build**: `pnpm lint` and `pnpm build` in `nextjs/` (this also runs on pull requests).
 2. **Build & push image**: builds `nextjs/Dockerfile` and pushes it to
    `ghcr.io/<owner>/<repo>/web`, tagged with the commit SHA and `latest`.
-3. **Deploy**: copies `docker-compose.yml`, `Caddyfile` and `deploy.sh` to the server
+3. **Deploy**: copies `docker-compose.yml` and `deploy.sh` to the server
    over SSH, then runs `./deploy.sh <sha>` (pull, then `docker compose up -d`).
 
-The stack on the server is Caddy (HTTPS) → Next.js (`WEB_DOMAIN`) and Directus (`CMS_DOMAIN`), with PostGIS behind them.
+On the server, the host's **nginx** terminates HTTPS (certificates from certbot) and proxies to the containers. The containers only listen on localhost:
+
+```
+internet ─▶ nginx :443 ─┬─▶ 127.0.0.1:3000  web (Next.js)
+                        └─▶ 127.0.0.1:8055  directus ─▶ DB (PostGIS, 127.0.0.1:5433)
+```
 
 ## One-time server setup
 
@@ -19,16 +24,43 @@ adduser --disabled-password --gecos "" deploy
 usermod -aG docker deploy
 mkdir -p /srv/cm-bern && chown deploy:deploy /srv/cm-bern
 
+# nginx + certbot (skip what's already installed)
+apt update && apt install -y nginx certbot python3-certbot-nginx
+
 # firewall: only SSH + web
-ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw enable
+ufw allow OpenSSH && ufw allow 'Nginx Full' && ufw enable
 ```
+
+> On Debian, run these from a root login shell (`su -`, not plain `su`). Otherwise `/usr/sbin` is missing from `PATH` and `adduser`/`usermod`/`ufw` aren't found.
 
 Then, as `deploy`:
 
 1. Create `/srv/cm-bern/.env` from [`.env.example`](.env.example) and fill in real values.
 2. Make the uploads folder writable by the Directus container (it runs as uid 1000):
    `mkdir -p /srv/cm-bern/directus/{uploads,extensions} && sudo chown -R 1000:1000 /srv/cm-bern/directus`
-3. Point the DNS records for `WEB_DOMAIN` and `CMS_DOMAIN` at the server's IP.
+3. Point the DNS records for the website domain and the CMS domain (`CMS_DOMAIN`) at the server's IP.
+
+## nginx + HTTPS (once, as root)
+
+[`nginx/cm-bern.conf`](nginx/cm-bern.conf) proxies the website to `127.0.0.1:3000` and Directus to `127.0.0.1:8055`. Copy it to the server, e.g. `scp deploy/nginx/cm-bern.conf root@<server>:/etc/nginx/sites-available/`. Then:
+
+```bash
+cd /etc/nginx/sites-available
+sed -i 's/cms\.example\.ch/cms.YOURDOMAIN.ch/; s/example\.ch/YOURDOMAIN.ch/' cm-bern.conf
+ln -s /etc/nginx/sites-available/cm-bern.conf /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+
+# Get certificates. certbot edits cm-bern.conf to add HTTPS and the HTTP→HTTPS redirect.
+certbot --nginx -d YOURDOMAIN.ch -d cms.YOURDOMAIN.ch
+```
+
+certbot installs a timer that renews certificates automatically (check it with `systemctl list-timers | grep certbot`).
+
+Notes:
+- DNS must already point at the server before running certbot.
+- If ports 3000 or 8055 are already used on the server, set `WEB_PORT` / `DIRECTUS_PORT` in `.env` and change the `proxy_pass` lines to match.
+- If `nginx -t` reports a duplicate `map` for `$connection_upgrade`, another site already defines it. Delete the `map { … }` block from `cm-bern.conf`.
+- The config is installed by hand and is **not** updated by CI. Re-copy it when it changes in the repo.
 
 ## Deploy key
 

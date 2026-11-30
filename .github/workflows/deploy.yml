@@ -101,7 +101,7 @@ jobs:
       - name: Upload stack config
         run: |
           ssh server "mkdir -p '$DEPLOY_PATH'"
-          scp deploy/docker-compose.yml deploy/Caddyfile deploy/deploy.sh "server:$DEPLOY_PATH/"
+          scp deploy/docker-compose.yml deploy/deploy.sh "server:$DEPLOY_PATH/"
 
       - name: Pull and restart
         run: |

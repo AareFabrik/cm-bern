@@ -1,6 +1,7 @@
 # Production stack. Copied to the server by .github/workflows/deploy.yml
 # and started with:  docker compose up -d
 # All secrets/config come from the .env file next to this file on the server.
+# TLS and public routing are handled by nginx on the host (see nginx/cm-bern.conf).
 
 services:
   web:
@@ -8,6 +9,9 @@ services:
     restart: unless-stopped
     environment:
       DIRECTUS_API_KEY: ${DIRECTUS_API_KEY}
+    # Only reachable from the server; the host's nginx proxies to it.
+    ports:
+      - 127.0.0.1:${WEB_PORT:-3000}:3000
     depends_on:
       - directus
 
@@ -20,6 +24,8 @@ services:
       DB_HOST: DB
       DB_PORT: "5432"
       PUBLIC_URL: https://${CMS_DOMAIN}
+    ports:
+      - 127.0.0.1:${DIRECTUS_PORT:-8055}:8055
     volumes:
       - ./directus/uploads:/directus/uploads
       - ./directus/extensions:/directus/extensions
@@ -39,25 +45,5 @@ services:
     ports:
       - 127.0.0.1:5433:5432
 
-  caddy:
-    image: caddy:2.10-alpine
-    restart: unless-stopped
-    environment:
-      WEB_DOMAIN: ${WEB_DOMAIN}
-      CMS_DOMAIN: ${CMS_DOMAIN}
-    ports:
-      - 80:80
-      - 443:443
-      - 443:443/udp
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - web
-      - directus
-
 volumes:
   cm-data:
-  caddy-data:
-  caddy-config:
