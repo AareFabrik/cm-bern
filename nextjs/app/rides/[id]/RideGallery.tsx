@@ -1,0 +1,161 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RideMedia } from "@/lib/rides";
+import styles from "./RideGallery.module.css";
+
+type Props = {
+  rideId: number;
+  media: RideMedia[];
+  /** Describes the ride in alt texts, e.g. "Critical Mass Juli 2026". */
+  label: string;
+};
+
+function mediaUrl(rideId: number, file: RideMedia, width?: number) {
+  const url = `/rides/${rideId}/media/${encodeURIComponent(file.id)}`;
+  return file.kind === "image" && width ? `${url}?w=${width}` : url;
+}
+
+function altText(file: RideMedia, index: number, label: string) {
+  if (file.title) return file.title;
+  if (index === 0 && file.kind === "image") return `Flyer der ${label}`;
+  return `${file.kind === "video" ? "Video" : "Bild"} ${index + 1} der ${label}`;
+}
+
+/** The images and videos of a ride: a large view, thumbnails to switch, and a fullscreen view. */
+export default function RideGallery({ rideId, media, label }: Props) {
+  const [index, setIndex] = useState(0);
+  // Lightbox content is only mounted while open, so a video there stops when it closes.
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const current = media[index];
+  const multiple = media.length > 1;
+
+  const step = useCallback(
+    (delta: number) => setIndex((i) => (i + delta + media.length) % media.length),
+    [media.length],
+  );
+
+  const openLightbox = () => {
+    dialogRef.current?.showModal();
+    setLightboxOpen(true);
+  };
+  const closeLightbox = () => dialogRef.current?.close();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !multiple) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "ArrowRight") step(1);
+    };
+    dialog.addEventListener("keydown", onKey);
+    return () => dialog.removeEventListener("keydown", onKey);
+  }, [multiple, step]);
+
+  return (
+    <div className={styles.gallery}>
+      <div className={styles.stage}>
+        {current.kind === "video" ? (
+          <video
+            key={current.id}
+            className={styles.media}
+            src={mediaUrl(rideId, current)}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={altText(current, index, label)}
+          />
+        ) : (
+          <button type="button" className={styles.stageButton} onClick={openLightbox} aria-label="Gross anzeigen">
+            {/* Resized by the media route, so next/image optimization isn't needed. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={current.id}
+              className={styles.media}
+              src={mediaUrl(rideId, current, 960)}
+              alt={altText(current, index, label)}
+              fetchPriority={index === 0 ? "high" : undefined}
+            />
+          </button>
+        )}
+        {multiple && (
+          <>
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={() => step(-1)} aria-label="Vorheriges">
+              ‹
+            </button>
+            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={() => step(1)} aria-label="Nächstes">
+              ›
+            </button>
+            <span className={styles.counter}>
+              {index + 1} / {media.length}
+            </span>
+          </>
+        )}
+      </div>
+
+      {multiple && (
+        <ul className={styles.thumbs} aria-label="Bilder und Videos">
+          {media.map((file, i) => (
+            <li key={file.id}>
+              <button
+                type="button"
+                className={styles.thumb}
+                aria-current={i === index}
+                aria-label={altText(file, i, label)}
+                onClick={() => setIndex(i)}
+              >
+                {file.kind === "video" ? (
+                  <>
+                    {/* The first frame serves as preview. */}
+                    <video className={styles.thumbMedia} src={`${mediaUrl(rideId, file)}#t=0.1`} preload="metadata" muted playsInline />
+                    <span className={styles.playBadge} aria-hidden="true">
+                      ▶
+                    </span>
+                  </>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className={styles.thumbMedia} src={mediaUrl(rideId, file, 320)} alt="" loading="lazy" />
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <dialog
+        ref={dialogRef}
+        className={styles.lightbox}
+        aria-label={altText(current, index, label)}
+        onClose={() => setLightboxOpen(false)}
+        // A click on the backdrop (the dialog itself, not its content) closes it.
+        onClick={(event) => event.target === event.currentTarget && closeLightbox()}
+      >
+        <div className={styles.lightboxContent} onClick={(event) => event.target === event.currentTarget && closeLightbox()}>
+          {!lightboxOpen ? null : current.kind === "video" ? (
+            <video key={current.id} className={styles.lightboxMedia} src={mediaUrl(rideId, current)} controls playsInline />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={current.id} className={styles.lightboxMedia} src={mediaUrl(rideId, current, 1920)} alt={altText(current, index, label)} />
+          )}
+        </div>
+        <button type="button" className={styles.close} onClick={closeLightbox} aria-label="Schliessen">
+          ✕
+        </button>
+        {multiple && (
+          <>
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={() => step(-1)} aria-label="Vorheriges">
+              ‹
+            </button>
+            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={() => step(1)} aria-label="Nächstes">
+              ›
+            </button>
+            <span className={styles.counter}>
+              {index + 1} / {media.length}
+            </span>
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}

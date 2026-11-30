@@ -11,13 +11,26 @@ export type Ride = {
   weather: Weather | null;
   participants: number | null;
   text: string | null;
-  /** Directus file id of the flyer (the ride's first file), if any. */
+  /** Directus file id of the flyer (the ride's first image), if any. */
   flyerId: string | null;
+};
+
+/** An image or video uploaded to a ride. */
+export type RideMedia = {
+  id: string;
+  kind: "image" | "video";
+  /** MIME type, e.g. image/jpeg or video/mp4. */
+  type: string;
+  title: string | null;
+  width: number | null;
+  height: number | null;
 };
 
 export type RideWithRoute = Ride & {
   /** Route as a list of lines, each a list of [longitude, latitude] points. */
   route: [number, number][][];
+  /** All images and videos of the ride, in upload order. */
+  media: RideMedia[];
 };
 
 /** Shown when the next ride has no meeting point entered in Directus (or no entry yet). */
@@ -40,8 +53,23 @@ const RIDE_FIELDS = [
   "weather",
   "number_of_participants",
   "text",
-  "files.directus_files_id",
+  "files.directus_files_id.id",
+  "files.directus_files_id.type",
 ];
+
+const MEDIA_FIELDS = [
+  "files.directus_files_id.title",
+  "files.directus_files_id.width",
+  "files.directus_files_id.height",
+];
+
+type DirectusFile = {
+  id: string;
+  type: string | null;
+  title?: string | null;
+  width?: number | null;
+  height?: number | null;
+};
 
 type DirectusRide = {
   id: number;
@@ -51,7 +79,7 @@ type DirectusRide = {
   weather: string | null;
   number_of_participants: number | null;
   text: string | null;
-  files?: { directus_files_id: string | null }[];
+  files?: { directus_files_id: DirectusFile | null }[];
   tracks?: { type: string; coordinates: unknown } | null;
 };
 
@@ -115,8 +143,35 @@ function toRide(raw: DirectusRide): Ride {
     weather: toWeather(raw.weather),
     participants: raw.number_of_participants,
     text: raw.text?.trim() || null,
-    flyerId: raw.files?.find((file) => file.directus_files_id)?.directus_files_id ?? null,
+    flyerId: firstImageId(raw.files),
   };
+}
+
+function toMediaKind(type: string | null): RideMedia["kind"] | null {
+  if (type?.startsWith("image/")) return "image";
+  if (type?.startsWith("video/")) return "video";
+  return null;
+}
+
+function toMedia(files: DirectusRide["files"]): RideMedia[] {
+  return (files ?? []).flatMap(({ directus_files_id: file }) => {
+    const kind = toMediaKind(file?.type ?? null);
+    if (!file || !kind) return [];
+    return [
+      {
+        id: file.id,
+        kind,
+        type: file.type!,
+        title: file.title?.trim() || null,
+        width: file.width ?? null,
+        height: file.height ?? null,
+      },
+    ];
+  });
+}
+
+function firstImageId(files: DirectusRide["files"]): string | null {
+  return toMedia(files).find((media) => media.kind === "image")?.id ?? null;
 }
 
 function toRoute(tracks: DirectusRide["tracks"]): [number, number][][] {
@@ -160,19 +215,29 @@ export async function getRide(id: number): Promise<RideWithRoute | null> {
   const [ride] = await queryRides({
     "filter[id][_eq]": String(id),
     limit: "1",
-    fields: [...RIDE_FIELDS, "tracks"].join(","),
+    fields: [...RIDE_FIELDS, ...MEDIA_FIELDS, "tracks"].join(","),
   });
-  return ride ? { ...toRide(ride), route: toRoute(ride.tracks) } : null;
+  return ride ? { ...toRide(ride), route: toRoute(ride.tracks), media: toMedia(ride.files) } : null;
+}
+
+/** The images and videos of a published ride (without titles and sizes). */
+async function getRideFiles(rideId: number): Promise<RideMedia[]> {
+  const [ride] = await queryRides({
+    "filter[id][_eq]": String(rideId),
+    limit: "1",
+    fields: "files.directus_files_id.id,files.directus_files_id.type",
+  });
+  return toMedia(ride?.files);
 }
 
 /** The flyer file id of a published ride, or null. */
 export async function getFlyerId(rideId: number): Promise<string | null> {
-  const [ride] = await queryRides({
-    "filter[id][_eq]": String(rideId),
-    limit: "1",
-    fields: "files.directus_files_id",
-  });
-  return ride?.files?.find((file) => file.directus_files_id)?.directus_files_id ?? null;
+  return (await getRideFiles(rideId)).find((media) => media.kind === "image")?.id ?? null;
+}
+
+/** A file of a published ride, or null if it doesn't belong to one. */
+export async function getRideFile(rideId: number, fileId: string): Promise<RideMedia | null> {
+  return (await getRideFiles(rideId)).find((media) => media.id === fileId) ?? null;
 }
 
 /** Critical Mass rides on the last Friday of the month: the next such date from today. */

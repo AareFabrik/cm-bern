@@ -85,6 +85,10 @@
   box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
 }
 
+.gallery {
+  min-width: 0;
+}
+
 .details {
   display: flex;
   flex-direction: column;
@@ -154,7 +158,8 @@
     grid-template-columns: 1fr;
   }
 
-  .flyer {
+  .flyer,
+  .gallery {
     width: min(100%, 380px);
   }
 }
