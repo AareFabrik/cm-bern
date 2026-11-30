@@ -5,6 +5,7 @@ import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from
 import BikePopups from "./BikePopups";
 import FlyerImage from "./FlyerImage";
 import RideCard from "./RideCard";
+import RuleSlideshow from "./RuleSlideshow";
 import SiteNav from "./SiteNav";
 import styles from "./page.module.css";
 import rideStyles from "./rides.module.css";
@@ -47,15 +48,6 @@ export default async function Home() {
           </a>
         </section>
 
-        <section className={styles.intro}>
-          <p className={styles.description}>
-            Critical Mass ist eine gemeinsame Velofahrt und ein fröhlicher Protest am
-            letzten Freitag jedes Monats – in Städten auf der ganzen Welt. Bring dein Velo
-            oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
-            hat das Sagen.
-          </p>
-        </section>
-
         <section id="rides" className={styles.rides} aria-labelledby="rides-title">
           <h2 id="rides-title" className={styles.sectionTitle}>
             Bern Rides
@@ -74,6 +66,19 @@ export default async function Home() {
           ) : (
             <p className={styles.empty}>Noch keine vergangenen Rides.</p>
           )}
+        </section>
+
+        <section id="ueber-critical-mass" className={styles.about} aria-labelledby="ueber-critical-mass-title">
+          <h2 id="ueber-critical-mass-title" className={styles.sectionTitle}>
+            Über Critical Mass
+          </h2>
+          <p className={styles.aboutText}>
+            Critical Mass ist eine gemeinsame Velofahrt und ein fröhlicher Protest am
+            letzten Freitag jedes Monats – in Städten auf der ganzen Welt. Bring dein Velo
+            oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
+            hat das Sagen.
+          </p>
+          <RuleSlideshow />
         </section>
       </main>
 
