@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BIKE_ICONS } from "./bikeIcons";
 import styles from "./BikePopups.module.css";
-
-const COLORS = ["#1f2937", "#b45309", "#0369a1", "#4d7c0f", "#be185d", "#6d28d9", "#0f766e", "#c2410c"];
+import { BIKE_COLORS as COLORS } from "./palette";
 
 const SPAWN_INTERVAL_MS = 1100;
 const MAX_BIKES = 150;
@@ -136,7 +135,7 @@ export default function BikePopups() {
               if (el) elements.current.set(bike.id, el);
               else elements.current.delete(bike.id);
             }}
-            aria-label="Bicycle – click for five more"
+            aria-label="Velo – klick für fünf weitere"
             onClick={() => handleClick(bike.id)}
             onAnimationEnd={() => remove(bike.id)}
           >

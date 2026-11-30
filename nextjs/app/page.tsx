@@ -1,35 +1,110 @@
 import Image from "next/image";
+import Link from "next/link";
+import { formatDate } from "@/lib/format";
+import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from "@/lib/rides";
 import BikePopups from "./BikePopups";
+import FaqSlideshow from "./FaqSlideshow";
+import FlyerImage from "./FlyerImage";
+import RideCard from "./RideCard";
+import RuleSlideshow from "./RuleSlideshow";
+import SiteNav from "./SiteNav";
+import WerdeAktiv from "./WerdeAktiv";
 import styles from "./page.module.css";
+import rideStyles from "./rides.module.css";
 
-const menuItems = [
-  "Critical Mass",
-  "Bern Rides",
-  "Über critical Mass",
-  "Werde Aktiv",
-];
+// Rides come from Directus, which isn't reachable while the Docker image is built.
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const [nextRide, pastRides] = await Promise.all([getNextRide(), getPastRides(3)]);
+
+  // Without an entry in Directus, fall back to the usual date: the last Friday of the month.
+  const date = nextRide ? formatDate(nextRide.timestamp) : formatDate(nextLastFriday());
+  const where = nextRide?.meetingPoint ?? DEFAULT_MEETING_POINT;
+
   return (
     <div className={styles.page}>
       <BikePopups />
 
       <main className={styles.main}>
-        <div className={styles.hero}>
-          <p className={styles.description}>
-            Critical Mass is a mass bike ride and celebration-protest on the
-            last Friday of each month, taking place in cities across the world.
-            Bring your bike or other wheels and roll along! All are invited and
-            no one&apos;s in charge!
+        <section className={styles.hero} aria-labelledby="next-ride">
+          <p className={styles.eyebrow}>Nächste Critical Mass</p>
+          <h1 id="next-ride" className={styles.nextDate}>
+            {date}
+          </h1>
+          <p className={styles.nextWhere}>{where}</p>
+          {nextRide?.flyerId && (
+            <div className={styles.nextFlyer}>
+              <FlyerImage
+                rideId={nextRide.id}
+                hasFlyer
+                alt={`Flyer der nächsten Critical Mass am ${date}`}
+                width={960}
+                sizes="(max-width: 700px) 90vw, 420px"
+                priority
+              />
+            </div>
+          )}
+        </section>
+
+        <section id="rides" className={styles.rides} aria-labelledby="rides-title">
+          <h2 id="rides-title" className={styles.sectionTitle}>
+            Bern Rides
+          </h2>
+          {pastRides.length > 0 ? (
+            <>
+              <div className={rideStyles.grid}>
+                {pastRides.map((ride) => (
+                  <RideCard key={ride.id} ride={ride} />
+                ))}
+              </div>
+              <Link href="/rides" className={styles.allRides}>
+                Alle Rides →
+              </Link>
+            </>
+          ) : (
+            <p className={styles.empty}>Noch keine vergangenen Rides.</p>
+          )}
+        </section>
+
+        <section id="ueber-critical-mass" className={styles.about} aria-labelledby="ueber-critical-mass-title">
+          <h2 id="ueber-critical-mass-title" className={styles.sectionTitle}>
+            Über Critical Mass
+          </h2>
+          <p className={styles.aboutText}>
+            Critical Mass ist eine gemeinsame Velofahrt und ein fröhlicher Protest am
+            letzten Freitag jedes Monats – in Städten auf der ganzen Welt und auch in deiner
+            Stadt Bern. Bring dein Velo
+            oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
+            hat das Sagen.
           </p>
-        </div>
+          <RuleSlideshow />
+        </section>
+
+        <WerdeAktiv className={styles.werdeAktiv} titleClassName={styles.sectionTitle} />
+
+        <section id="faq" className={styles.faq} aria-labelledby="faq-title">
+          <h2 id="faq-title" className={styles.sectionTitle}>
+            Häufige Fragen
+          </h2>
+          <FaqSlideshow />
+        </section>
       </main>
 
       <div className={styles.logoContainer}>
         <Image
-          src="/logo.png"
-          alt="Critical Mass logo"
+          src="/logo.svg"
+          alt="Critical Mass Bern Logo"
           className={styles.logo}
+          width={220}
+          height={220}
+          priority
+        />
+        <Image
+          src="/logo-hover.svg"
+          alt=""
+          aria-hidden
+          className={`${styles.logo} ${styles.logoHover}`}
           width={220}
           height={220}
           priority
@@ -37,13 +112,7 @@ export default function Home() {
       </div>
 
       <aside className={styles.sidebar}>
-        <nav className={styles.nav} aria-label="Main navigation">
-          {menuItems.map((item) => (
-            <a key={item} href="#" className={styles.navItem}>
-              {item}
-            </a>
-          ))}
-        </nav>
+        <SiteNav />
       </aside>
     </div>
   );

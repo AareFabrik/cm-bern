@@ -1,0 +1,90 @@
+/* Ride cards and flyers, shared by the frontpage and the rides pages. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.cardFlyer {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover .cardFlyer,
+.card:focus-visible .cardFlyer {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(17, 17, 17, 0.18);
+}
+
+.card:focus-visible {
+  outline: none;
+}
+
+.card:focus-visible .cardFlyer {
+  outline: 3px solid #0369a1;
+  outline-offset: 3px;
+}
+
+.cardMonth {
+  font-size: 1.2rem;
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: -0.02em;
+}
+
+.flyerImage {
+  object-fit: cover;
+}
+
+.flyerPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(17, 17, 17, 0.14);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.placeholderIcon {
+  width: 34%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardFlyer {
+    transition: none;
+  }
+
+  .card:hover .cardFlyer {
+    transform: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .cardMonth {
+    font-size: 1rem;
+  }
+}

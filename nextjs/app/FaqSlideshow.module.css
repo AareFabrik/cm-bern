@@ -1,0 +1,36 @@
+/* Layout tweaks on top of RuleSlideshow.module.css for the FAQ slides. */
+
+.textOnly {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+.textOnly > * {
+  max-width: 760px;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.answer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.answer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.answer a:hover,
+.answer a:focus-visible {
+  background: #fde68a;
+}

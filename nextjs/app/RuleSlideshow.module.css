@@ -1,0 +1,228 @@
+.slideshow {
+  width: 100%;
+  pointer-events: auto;
+  outline: none;
+}
+
+.slideshow:focus-visible .viewport {
+  outline: 3px solid #121212;
+  outline-offset: 4px;
+}
+
+.viewport {
+  overflow: hidden;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.1);
+  touch-action: pan-y;
+}
+
+.track {
+  display: flex;
+  transition: transform 0.45s ease;
+}
+
+.slide {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 2.5rem;
+}
+
+.illustration {
+  min-width: 0;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.counter {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 18, 0.55);
+}
+
+.title {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  line-height: 1.1;
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: -0.02em;
+}
+
+.text {
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+
+.text mark {
+  padding: 0 0.15em;
+  border-radius: 0.25em;
+  color: inherit;
+  background: linear-gradient(transparent 55%, #fde68a 55%);
+}
+
+.text mark.green {
+  background: linear-gradient(transparent 55%, #86efac 55%);
+}
+
+.text mark.red {
+  background: linear-gradient(transparent 55%, #fca5a5 55%);
+}
+
+.text a:hover mark,
+.text a:focus-visible mark {
+  background: #fde68a;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.navButton {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: #121212;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.navButton:hover,
+.navButton:focus-visible {
+  transform: scale(1.08);
+  opacity: 0.85;
+}
+
+.dots {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 2px solid #121212;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dot[aria-current="true"] {
+  background: #121212;
+  transform: scale(1.2);
+}
+
+/* Scene parts */
+
+.road {
+  fill: rgba(75, 85, 99, 0.14);
+}
+
+.roadLine {
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.verband {
+  fill: rgba(77, 124, 15, 0.1);
+  stroke: #4d7c0f;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 7;
+}
+
+.arrow {
+  fill: none;
+  stroke: #121212;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cross {
+  stroke: #ef4444;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.swap {
+  fill: none;
+  stroke: #4d7c0f;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bubbleText {
+  font: 700 15px var(--font-sans);
+  fill: #121212;
+}
+
+.glow {
+  animation: glow 1.6s ease-in-out infinite;
+}
+
+.blueLight {
+  animation: flash 0.8s steps(2, jump-none) infinite;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.1;
+  }
+}
+
+@keyframes flash {
+  50% {
+    fill: #93c5fd;
+  }
+}
+
+@media (max-width: 760px) {
+  .slide {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+
+  .glow,
+  .blueLight {
+    animation: none;
+  }
+}

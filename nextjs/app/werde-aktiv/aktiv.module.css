@@ -1,0 +1,296 @@
+/* "Werde Aktiv" section on the frontpage. */
+
+.root {
+  --text-muted: rgba(18, 18, 18, 0.7);
+  --card-bg: rgba(255, 255, 255, 0.72);
+  --card-border: rgba(18, 18, 18, 0.08);
+}
+
+/* The frontpage lets clicks fall through to the bike pop-ups; cards and panels stay interactive. */
+.card,
+.guide {
+  pointer-events: auto;
+}
+
+.lead {
+  max-width: 760px;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
+  backdrop-filter: blur(6px);
+}
+
+.cardIcon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.card h3 {
+  font-size: 1.35rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.card p {
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.button,
+.buttonSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.button {
+  background: #121212;
+  color: #fff;
+}
+
+.buttonSecondary {
+  background: rgba(18, 18, 18, 0.07);
+  color: #121212;
+}
+
+.button:hover,
+.buttonSecondary:hover {
+  transform: translateY(-1px);
+}
+
+.buttonSecondary:hover {
+  background: rgba(18, 18, 18, 0.13);
+}
+
+/* ---------- Expandable guides ---------- */
+
+.guides {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.guide {
+  border-radius: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
+  backdrop-filter: blur(6px);
+  scroll-margin-top: 2rem;
+}
+
+.guideSummary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guideSummary::-webkit-details-marker {
+  display: none;
+}
+
+.guideText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+.guideTitle {
+  font-size: 1.35rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+}
+
+.guideTeaser {
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.guideToggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: #121212;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.guide[open] .guideToggle {
+  transform: rotate(45deg);
+}
+
+.guideBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.guideBody .lead {
+  font-size: 1.05rem;
+}
+
+/* ---------- Guide content ---------- */
+
+.section {
+  padding-top: 1rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.section h4 {
+  font-size: 1.2rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.section h5 {
+  font-size: 1.02rem;
+  margin: 1rem 0 0.3rem;
+}
+
+.section p,
+.section li {
+  line-height: 1.6;
+}
+
+.section p + p {
+  margin-top: 0.75rem;
+}
+
+.section ul,
+.section ol {
+  padding-left: 1.4rem;
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.section .actions {
+  margin-top: 1rem;
+}
+
+.guideBody a:not(.button):not(.buttonSecondary) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.note {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.figure {
+  margin-top: 1rem;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+}
+
+.figure figcaption {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+/* ---------- Cities ---------- */
+
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.city {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--card-border);
+}
+
+.cityHome {
+  background: #121212;
+  color: #fff;
+}
+
+.city h4 {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.cityMeta {
+  font-size: 0.92rem;
+  margin-top: 0.2rem;
+  opacity: 0.75;
+}
+
+.cityLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .guideSummary {
+    padding: 1rem 1.1rem;
+  }
+
+  .guideBody {
+    padding: 0 1.1rem 1.25rem;
+  }
+
+  .guideTitle {
+    font-size: 1.15rem;
+  }
+}

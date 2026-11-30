@@ -114,6 +114,8 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
   ```
   Don't change collections or fields in the prod admin UI: the next deploy reverts anything not in the file.
   Roles, policies, permissions and content are not part of the snapshot. Set those up in prod by hand.
+  The policy of the user behind `DIRECTUS_API_KEY` needs **create** on `contact_messages` (no read needed),
+  otherwise the contact form on `/kontakt` fails with a 403.
 - **Directus flows:** flows and their operations live in [`directus/flows.json`](../directus/flows.json).
   Each deploy replaces all flows on prod with that file and restarts Directus.
   After changing flows in the local admin, run `./directus/export-flows.sh` and commit `flows.json`.
