@@ -25,5 +25,12 @@ for i in $(seq 1 30); do
   sleep 5
 done
 
+# Replace the flows (automations) with directus/flows.json, then restart Directus
+# so scheduled flows pick up the change.
+echo "Applying Directus flows..."
+compose exec -T -e FLOWS="$(cat flows.json)" DB \
+  sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v flows="$FLOWS"' < apply-flows.sql
+compose restart directus
+
 docker image prune -f
 compose ps
