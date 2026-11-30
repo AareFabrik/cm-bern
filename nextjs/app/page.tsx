@@ -15,7 +15,7 @@ import rideStyles from "./rides.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [nextRide, pastRides] = await Promise.all([getNextRide(), getPastRides(3)]);
+  const [nextRide, pastRides] = await Promise.all([getNextRide(), getPastRides(4)]);
 
   // Without an entry in Directus, fall back to the usual date: the last Friday of the month.
   const date = nextRide ? formatDate(nextRide.timestamp) : formatDate(nextLastFriday());
@@ -47,20 +47,22 @@ export default async function Home() {
         </section>
 
         <section id="rides" className={styles.rides} aria-labelledby="rides-title">
-          <h2 id="rides-title" className={styles.sectionTitle}>
-            Bern Rides
-          </h2>
-          {pastRides.length > 0 ? (
-            <>
-              <div className={rideStyles.grid}>
-                {pastRides.map((ride) => (
-                  <RideCard key={ride.id} ride={ride} />
-                ))}
-              </div>
+          <div className={styles.sectionHeader}>
+            <h2 id="rides-title" className={styles.sectionTitle}>
+              Bern Rides
+            </h2>
+            {pastRides.length > 0 && (
               <Link href="/rides" className={styles.allRides}>
                 Alle Rides →
               </Link>
-            </>
+            )}
+          </div>
+          {pastRides.length > 0 ? (
+            <div className={`${rideStyles.grid} ${styles.ridesGrid}`}>
+              {pastRides.map((ride) => (
+                <RideCard key={ride.id} ride={ride} />
+              ))}
+            </div>
           ) : (
             <p className={styles.empty}>Noch keine vergangenen Rides.</p>
           )}

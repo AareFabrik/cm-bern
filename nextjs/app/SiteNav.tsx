@@ -3,7 +3,7 @@ import styles from "./page.module.css";
 
 const menuItems = [
   { label: "Bern Rides", href: "/#rides" },
-  { label: "Über critical Mass", href: "/#ueber-critical-mass" },
+  { label: "Über Critical Mass", href: "/#ueber-critical-mass" },
   { label: "Werde Aktiv", href: "/#werde-aktiv" },
   { label: "Häufige Fragen", href: "/#faq" },
 ];
