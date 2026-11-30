@@ -5,6 +5,7 @@ import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from
 import BikePopups from "./BikePopups";
 import FlyerImage from "./FlyerImage";
 import RideCard from "./RideCard";
+import RuleSlideshow from "./RuleSlideshow";
 import SiteNav from "./SiteNav";
 import styles from "./page.module.css";
 import rideStyles from "./rides.module.css";
@@ -74,6 +75,16 @@ export default async function Home() {
           ) : (
             <p className={styles.empty}>Noch keine vergangenen Rides.</p>
           )}
+        </section>
+
+        <section id="ueber-critical-mass" className={styles.about} aria-labelledby="ueber-critical-mass-title">
+          <h2 id="ueber-critical-mass-title" className={styles.sectionTitle}>
+            Über Critical Mass
+          </h2>
+          <p className={styles.sectionIntro}>
+            Damit die Fahrt für alle sicher und entspannt bleibt, halten wir uns an ein paar einfache Regeln.
+          </p>
+          <RuleSlideshow />
         </section>
       </main>
 
