@@ -60,8 +60,9 @@
 .title {
   font-size: clamp(1.6rem, 2.6vw, 2.4rem);
   line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: -0.02em;
 }
 
 .text {
@@ -183,7 +184,7 @@
 }
 
 .bubbleText {
-  font: 800 15px Arial, Helvetica, sans-serif;
+  font: 700 15px var(--font-sans);
   fill: #121212;
 }
 

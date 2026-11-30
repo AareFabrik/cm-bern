@@ -8,7 +8,7 @@
   color: var(--text-primary);
   background: linear-gradient(135deg, #fef3c7, #cfe8ff, #d9f99d);
   background-attachment: fixed;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .header {
@@ -57,8 +57,9 @@
 .title {
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
@@ -132,8 +133,9 @@
 
 .sectionTitle {
   font-size: clamp(1.5rem, 3vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: -0.02em;
 }
 
 .map {
