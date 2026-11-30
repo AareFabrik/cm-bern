@@ -29,3 +29,22 @@
   transform: translateY(-1px);
   opacity: 0.9;
 }
+
+.instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.instagram:hover,
+.instagram:focus-visible {
+  transform: translateY(-1px);
+  background: #fff;
+  color: #121212;
+}
