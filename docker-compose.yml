@@ -21,7 +21,7 @@ services:
         environment:
             POSTGRES_USER: ${DB_USER}
             POSTGRES_PASSWORD: ${DB_PASSWORD}
-            POSTGRES_DB: ${DB_HOST}
+            POSTGRES_DB: ${DB_DATABASE}
         volumes:
             - cm-data:/var/lib/postgresql/data/ #using a volume
         ports:
