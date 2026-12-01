@@ -8,7 +8,10 @@ import styles from "./[id]/ride.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Alle Rides – Critical Mass Bern" };
+export const metadata: Metadata = {
+  title: "Alle Rides – Critical Mass Bern",
+  description: "Bilder und Routen der vergangenen Velofahrten.",
+};
 
 export default async function RidesPage() {
   const rides = await getPastRides();
