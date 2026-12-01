@@ -134,8 +134,10 @@
   border: var(--edge);
 }
 
-/* Bicycle at the end of the route: hard-edged white box so it reads on the black-and-white map. */
-.finishMarker {
+/* Bicycle at the end of the route: hard-edged white box so it reads on the map.
+   Scoped under .map so it beats Leaflet's `.leaflet-marker-icon { display: block }`,
+   which loads after this file in production builds. */
+.map .finishMarker {
   display: flex;
   align-items: center;
   justify-content: center;
