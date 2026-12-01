@@ -15,7 +15,7 @@ export default function AndereStaedte() {
           <h4>Bern</h4>
           <p className={styles.cityMeta}>18:45 · Helvetiaplatz</p>
           <div className={styles.cityLinks}>
-            <span>Das bist du hier!</span>
+            <span>Du bist hier!</span>
           </div>
         </article>
 
