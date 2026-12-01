@@ -3,6 +3,7 @@
 import { useRef, useState, type ComponentType, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { CorkScene } from "./RuleScenes";
 import faqStyles from "./FaqSlideshow.module.css";
+import { ArrowIcon } from "./ArrowIcon";
 import styles from "./RuleSlideshow.module.css";
 
 type Faq = { question: string; answer: ReactNode; Scene?: ComponentType };
@@ -181,7 +182,7 @@ export default function FaqSlideshow() {
 
       <div className={styles.controls}>
         <button type="button" className={styles.navButton} onClick={() => goTo(current - 1)} aria-label="Vorherige Frage">
-          ←
+          <ArrowIcon direction="left" />
         </button>
         <div className={styles.dots}>
           {FAQS.map(({ question }, index) => (
@@ -196,7 +197,7 @@ export default function FaqSlideshow() {
           ))}
         </div>
         <button type="button" className={styles.navButton} onClick={() => goTo(current + 1)} aria-label="Nächste Frage">
-          →
+          <ArrowIcon direction="right" />
         </button>
       </div>
     </div>

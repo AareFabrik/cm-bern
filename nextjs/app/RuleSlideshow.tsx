@@ -11,6 +11,7 @@ import {
   PeaceScene,
   RedScene,
 } from "./RuleScenes";
+import { ArrowIcon } from "./ArrowIcon";
 import styles from "./RuleSlideshow.module.css";
 
 type Rule = { title: string; text: ReactNode; Scene: ComponentType };
@@ -163,7 +164,7 @@ export default function RuleSlideshow() {
 
       <div className={styles.controls}>
         <button type="button" className={styles.navButton} onClick={() => goTo(current - 1)} aria-label="Vorherige Regel">
-          ←
+          <ArrowIcon direction="left" />
         </button>
         <div className={styles.dots}>
           {RULES.map(({ title }, index) => (
@@ -178,7 +179,7 @@ export default function RuleSlideshow() {
           ))}
         </div>
         <button type="button" className={styles.navButton} onClick={() => goTo(current + 1)} aria-label="Nächste Regel">
-          →
+          <ArrowIcon direction="right" />
         </button>
       </div>
     </div>

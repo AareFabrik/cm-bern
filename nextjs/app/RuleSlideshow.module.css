@@ -105,8 +105,8 @@
   border: 0;
   background: var(--ink);
   color: #fff;
-  font-size: 1.2rem;
-  font-weight: 700;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 
