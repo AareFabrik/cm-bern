@@ -134,6 +134,17 @@
   border: var(--edge);
 }
 
+/* Bicycle at the end of the route: hard-edged white box so it reads on the black-and-white map. */
+.finishMarker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #fff;
+  border: var(--edge);
+  color: var(--ink);
+}
+
 @media (max-width: 900px) {
   .main {
     width: min(100% - 3rem, 1040px);
