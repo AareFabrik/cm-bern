@@ -130,13 +130,7 @@
   height: min(60vh, 520px);
   border-radius: 14px;
   overflow: hidden;
-  background: #262626;
   box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
-}
-
-/* Turns the light OSM tiles into a dark map without needing a paid tile service. */
-.darkTiles {
-  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6);
 }
 
 @media (max-width: 900px) {
