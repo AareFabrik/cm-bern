@@ -2,8 +2,8 @@
 
 .root {
   --text-muted: rgba(18, 18, 18, 0.7);
-  --card-bg: rgba(255, 255, 255, 0.72);
-  --card-border: rgba(18, 18, 18, 0.08);
+  --card-bg: var(--surface);
+  --card-border: rgba(18, 18, 18, 0.2);
 }
 
 /* The frontpage lets clicks fall through to the bike pop-ups; cards and panels stay interactive. */
@@ -32,11 +32,8 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem;
-  border-radius: 20px;
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
-  backdrop-filter: blur(6px);
+  border: var(--edge);
 }
 
 .cardIcon {
@@ -71,7 +68,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.6rem 1rem;
-  border-radius: 999px;
+  border: var(--edge);
   font-weight: 700;
   font-size: 0.95rem;
   transition: transform 0.15s ease, background 0.15s ease;
@@ -83,17 +80,18 @@
 }
 
 .buttonSecondary {
-  background: rgba(18, 18, 18, 0.07);
+  background: transparent;
   color: #121212;
 }
 
 .button:hover,
 .buttonSecondary:hover {
   transform: translateY(-1px);
+  border-color: var(--accent);
 }
 
 .buttonSecondary:hover {
-  background: rgba(18, 18, 18, 0.13);
+  background: rgba(18, 18, 18, 0.08);
 }
 
 /* ---------- Expandable guides ---------- */
@@ -105,11 +103,8 @@
 }
 
 .guide {
-  border-radius: 20px;
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
-  backdrop-filter: blur(6px);
+  border: var(--edge);
   scroll-margin-top: 2rem;
 }
 
@@ -150,12 +145,17 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 999px;
   background: #121212;
   color: #fff;
   font-size: 1.4rem;
   font-weight: 700;
   transition: transform 0.2s ease;
+}
+
+.guideSummary:hover .guideToggle,
+.guideSummary:focus-visible .guideToggle {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 
 .guide[open] .guideToggle {
@@ -213,9 +213,17 @@
   margin-top: 1rem;
 }
 
-.guideBody a:not(.button):not(.buttonSecondary) {
+.guideBody a:not(.button):not(.buttonSecondary),
+.cityLinks a {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.guideBody a:not(.button):not(.buttonSecondary):hover,
+.cityLinks a:hover {
+  color: var(--accent);
 }
 
 .note {
@@ -233,9 +241,8 @@
 
 .city {
   padding: 1rem 1.1rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid var(--card-border);
+  background: var(--surface);
+  border: var(--edge);
 }
 
 .cityHome {

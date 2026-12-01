@@ -12,8 +12,7 @@
 
   min-height: 100vh;
   color: var(--text-primary);
-  background: linear-gradient(135deg, #fef3c7, #cfe8ff, #d9f99d);
-  background-attachment: fixed;
+  background: var(--warm-white);
   font-family: var(--font-sans);
 }
 
@@ -36,6 +35,10 @@
 .back:hover,
 .back:focus-visible {
   color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 
 .title {
@@ -64,9 +67,8 @@
 .flyer {
   position: relative;
   aspect-ratio: 3 / 4;
-  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
+  border: var(--edge);
 }
 
 .gallery {
@@ -87,8 +89,8 @@
 
 .fact {
   padding: 1rem 1.25rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--surface);
+  border: var(--edge);
 }
 
 .fact dt {
@@ -128,9 +130,8 @@
 
 .map {
   height: min(60vh, 520px);
-  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
+  border: var(--edge);
 }
 
 @media (max-width: 900px) {

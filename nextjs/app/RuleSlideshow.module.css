@@ -11,10 +11,8 @@
 
 .viewport {
   overflow: hidden;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.1);
+  background: var(--surface);
+  border: var(--edge);
   touch-action: pan-y;
 }
 
@@ -105,19 +103,17 @@
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
-  border-radius: 50%;
-  background: #121212;
+  background: var(--ink);
   color: #fff;
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .navButton:hover,
 .navButton:focus-visible {
-  transform: scale(1.08);
-  opacity: 0.85;
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 
 .dots {

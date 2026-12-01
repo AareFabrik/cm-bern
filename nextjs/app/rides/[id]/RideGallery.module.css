@@ -9,10 +9,9 @@
 .stage {
   position: relative;
   aspect-ratio: 3 / 4;
-  border-radius: 14px;
   overflow: hidden;
   background: #161616;
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
+  border: var(--edge);
 }
 
 .stageButton {
@@ -41,7 +40,6 @@
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
   font-size: 1.75rem;
   line-height: 1;
   color: #121212;
@@ -70,7 +68,6 @@
   top: 0.6rem;
   right: 0.6rem;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 700;
   color: #fff;
@@ -92,7 +89,6 @@
   aspect-ratio: 1;
   padding: 0;
   border: 3px solid transparent;
-  border-radius: 10px;
   overflow: hidden;
   background: #161616;
   cursor: pointer;
@@ -164,7 +160,6 @@
   width: 2.5rem;
   height: 2.5rem;
   border: 0;
-  border-radius: 999px;
   font-size: 1.1rem;
   color: #121212;
   background: rgba(255, 255, 255, 0.85);

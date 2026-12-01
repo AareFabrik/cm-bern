@@ -1,7 +1,4 @@
 .page {
-  --page-bg-start: #fef3c7;
-  --page-bg-mid: #cfe8ff;
-  --page-bg-end: #d9f99d;
   --text-primary: #121212;
   --text-secondary: rgba(17, 17, 17, 0.68);
   --menu-width: 220px;
@@ -14,17 +11,8 @@
   /* clip (not hidden) so the sticky menu keeps working. */
   overflow: clip;
   color: var(--text-primary);
-  background: linear-gradient(135deg, var(--page-bg-start), var(--page-bg-mid), var(--page-bg-end));
-  background-attachment: fixed;
+  background: var(--warm-white);
   font-family: var(--font-sans);
-}
-
-.page::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.75), transparent 40%);
-  pointer-events: none;
 }
 
 .main {
@@ -96,9 +84,8 @@
   width: min(420px, 90vw);
   aspect-ratio: 3 / 4;
   margin-top: 1rem;
-  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.18);
+  border: var(--edge);
   pointer-events: auto;
 }
 
@@ -145,6 +132,9 @@
 .allRides:hover,
 .allRides:focus-visible {
   text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 
 .empty {
@@ -178,7 +168,10 @@
 .navItem:hover,
 .navItem:focus-visible {
   transform: translateX(4px);
-  opacity: 0.8;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 
 .about,
