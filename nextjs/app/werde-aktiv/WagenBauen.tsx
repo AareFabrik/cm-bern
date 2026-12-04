@@ -74,6 +74,22 @@ export default function WagenBauen() {
         <div className={styles.actions}>
           <a
             className={styles.button}
+            href="https://pedalovelo.ch"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pedalo Velo
+          </a>
+          <a
+            className={styles.button}
+            href="https://qx1.org/bern/en/place/rad-au-offene-velowerkstatt/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Rad-au Velowerkstatt
+          </a>
+          <a
+            className={styles.buttonSecondary}
             href="https://t.me/staycritical"
             target="_blank"
             rel="noopener noreferrer"

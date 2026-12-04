@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from "@/lib/rides";
 import BikePopups from "./BikePopups";
+import DiesUndDas from "./DiesUndDas";
 import FaqSlideshow from "./FaqSlideshow";
 import FlyerImage from "./FlyerImage";
 import RideCard from "./RideCard";
@@ -90,9 +91,11 @@ export default async function Home() {
           </h2>
           <FaqSlideshow />
         </section>
+
+        <DiesUndDas className={styles.diesUndDas} titleClassName={styles.sectionTitle} />
       </main>
 
-      <SiteChrome />
+      <SiteChrome nav />
     </div>
   );
 }

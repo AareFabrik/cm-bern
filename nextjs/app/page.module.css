@@ -176,7 +176,8 @@
 
 .about,
 .werdeAktiv,
-.faq {
+.faq,
+.diesUndDas {
   width: min(100%, 1040px);
   display: flex;
   flex-direction: column;
@@ -198,7 +199,8 @@
 @media (max-width: 900px) {
   .about,
   .werdeAktiv,
-  .faq {
+  .faq,
+  .diesUndDas {
     padding-top: 6rem;
   }
 

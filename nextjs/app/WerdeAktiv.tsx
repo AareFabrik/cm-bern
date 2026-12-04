@@ -1,40 +1,9 @@
-import type { ComponentType } from "react";
+import Link from "next/link";
 import HandIcon from "./HandIcon";
-import type { HandIconName } from "./handIcons";
 import { BIKE_COLORS } from "./palette";
-import AndereStaedte from "./werde-aktiv/AndereStaedte";
-import Flyern from "./werde-aktiv/Flyern";
-import WagenBauen from "./werde-aktiv/WagenBauen";
 import styles from "./werde-aktiv/aktiv.module.css";
 
-const guides: { id: string; icon: HandIconName; color: string; title: string; teaser: string; Content: ComponentType }[] = [
-  {
-    id: "flyern",
-    icon: "megaphone",
-    color: BIKE_COLORS[4],
-    title: "Flyern & Tackern",
-    teaser: "Flyer drucken, Streifen an Velos tackern oder einen eigenen gestalten.",
-    Content: Flyern,
-  },
-  {
-    id: "wagen-bauen",
-    icon: "tools",
-    color: BIKE_COLORS[5],
-    title: "Wagen bauen",
-    teaser: "Regeln, Gewicht und Strom für deinen geschmückten Veloanhänger.",
-    Content: WagenBauen,
-  },
-  {
-    id: "andere-staedte",
-    icon: "map",
-    color: BIKE_COLORS[6],
-    title: "Andere Städte",
-    teaser: "Treffpunkte und Zeiten der Critical Mass in der ganzen Schweiz.",
-    Content: AndereStaedte,
-  },
-];
-
-/** Frontpage section: ways to get started, with the longer guides as expandable panels. */
+/** Frontpage section: easy first steps. The bigger ideas live on /werde-aktiv. */
 export default function WerdeAktiv({
   className,
   titleClassName,
@@ -48,27 +17,34 @@ export default function WerdeAktiv({
         Werde Aktiv
       </h2>
       <p className={styles.lead}>
-        Die Critical Mass hat keine Organisator*innen – sie lebt von allen, die mitfahren. Hier
-        findest du Inspiration, um loszulegen und selber aktiv zu werden: Termine, Chats, Flyer und
-        Ideen für deinen eigenen Wagen.
+        Die Critical Mass hat keine Organisator*innen – sie lebt von allen, die mitfahren. Mitmachen
+        ist ganz einfach, du brauchst nur ein Velo.
       </p>
 
-      <div className={styles.grid}>
-        <article className={styles.card}>
-          <HandIcon name="calendar" className={styles.cardIcon} style={{ color: BIKE_COLORS[1] }} />
-          <h3>Verpasse nie eine CM</h3>
+      <ul className={styles.steps}>
+        <li className={styles.card}>
+          <HandIcon name="friends" className={styles.cardIcon} style={{ color: BIKE_COLORS[0] }} />
+          <h3>Komm an eine CM und bring deine Freund*innen mit</h3>
           <p>
-            Immer am letzten Freitag im Monat, 18:45 auf dem Helvetiaplatz. Lade die Kalenderdatei
-            herunter und alle Termine landen automatisch in deinem Kalender.
+            Immer am letzten Freitag im Monat, 18:45 auf dem Helvetiaplatz. Keine Anmeldung, kein
+            Tempo, keine Erfahrung nötig – je mehr, desto besser.
+          </p>
+        </li>
+
+        <li className={styles.card}>
+          <HandIcon name="calendar" className={styles.cardIcon} style={{ color: BIKE_COLORS[1] }} />
+          <h3>Verpasse keine CM mehr</h3>
+          <p>
+            Lade die Kalenderdatei herunter und alle Termine landen automatisch in deinem Kalender.
           </p>
           <div className={styles.actions}>
             <a className={styles.button} href="/critical-mass-bern.ics" download="critical-mass-bern.ics">
               Kalender herunterladen
             </a>
           </div>
-        </article>
+        </li>
 
-        <article className={styles.card}>
+        <li className={styles.card}>
           <HandIcon name="chat" className={styles.cardIcon} style={{ color: BIKE_COLORS[2] }} />
           <h3>Vernetze dich</h3>
           <p>
@@ -88,44 +64,27 @@ export default function WerdeAktiv({
               Chat «CM Dies+Das»
             </a>
           </div>
-        </article>
+        </li>
 
-        <article className={styles.card}>
-          <HandIcon name="child" className={styles.cardIcon} style={{ color: BIKE_COLORS[3] }} />
-          <h3>Kidical Mass</h3>
-          <p>Die Critical Mass für Kinder – sicher und gemeinsam durch die Stadt.</p>
-          <div className={styles.actions}>
-            <a
-              className={styles.button}
-              href="https://velorution.ch/kidical-mass.html"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Zur Kidical Mass
-            </a>
-          </div>
-        </article>
-      </div>
+        <li className={styles.card}>
+          <HandIcon name="mug" className={styles.cardIcon} style={{ color: BIKE_COLORS[3] }} />
+          <h3>Komm an ein offenes Treffen</h3>
+          <p>
+            Die offenen Treffen finden immer kurz nach einer CM statt. Ort und Zeit werden im
+            Telegram-Chat «Bern - CM» veröffentlicht.
+          </p>
+        </li>
+      </ul>
 
-      <div className={styles.guides}>
-        {guides.map(({ id, icon, color, title, teaser, Content }) => (
-          <details key={id} id={id} className={styles.guide}>
-            <summary className={styles.guideSummary}>
-              <HandIcon name={icon} className={styles.cardIcon} style={{ color }} />
-              <span className={styles.guideText}>
-                <span className={styles.guideTitle}>{title}</span>
-                <span className={styles.guideTeaser}>{teaser}</span>
-              </span>
-              <span className={styles.guideToggle} aria-hidden>
-                +
-              </span>
-            </summary>
-            <div className={styles.guideBody}>
-              <Content />
-            </div>
-          </details>
-        ))}
-      </div>
+      <Link href="/werde-aktiv" className={styles.more}>
+        <span className={styles.moreText}>
+          <span className={styles.moreTitle}>Du willst noch mehr?</span>
+          <span className={styles.moreTeaser}>Flyern, Wagen bauen und sonstige verrückte Ideen.</span>
+        </span>
+        <span className={styles.moreArrow} aria-hidden>
+          →
+        </span>
+      </Link>
     </section>
   );
 }

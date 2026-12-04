@@ -54,7 +54,17 @@
   pointer-events: auto;
 }
 
+.logoSpacer {
+  display: none;
+}
+
 @media (max-width: 900px) {
+  .logoSpacer {
+    display: block;
+    order: -1;
+    min-height: 7.5rem;
+  }
+
   /* Menu at the top, next to the logo. */
   .sidebar {
     position: relative;

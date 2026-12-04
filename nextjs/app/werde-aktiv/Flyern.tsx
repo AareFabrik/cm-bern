@@ -73,14 +73,6 @@ export default function Flyern() {
           >
             Logo farbig
           </a>
-          <a
-            className={styles.buttonSecondary}
-            href="https://t.me/CM_DiesUndDas"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Chat «CM Dies+Das»
-          </a>
         </div>
       </section>
 
