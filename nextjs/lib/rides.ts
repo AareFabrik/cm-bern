@@ -1,7 +1,9 @@
 // Server-side access to Critical Mass rides stored in Directus (collection `critical_maps`).
 // Only import this from server components and route handlers: it uses the Directus API key.
 
-export type Weather = "sunny" | "cloudy" | "rainy";
+export type Weather = "sunny" | "cloudy" | "rainy" | "snowy" | "night";
+
+const WEATHERS: readonly string[] = ["sunny", "cloudy", "rainy", "snowy", "night"] satisfies Weather[];
 
 export type Ride = {
   id: number;
@@ -131,7 +133,7 @@ async function queryRides(params: Record<string, string>): Promise<DirectusRide[
 }
 
 function toWeather(value: string | null): Weather | null {
-  return value === "sunny" || value === "cloudy" || value === "rainy" ? value : null;
+  return value !== null && WEATHERS.includes(value) ? (value as Weather) : null;
 }
 
 function toRide(raw: DirectusRide): Ride {

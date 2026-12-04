@@ -712,6 +712,12 @@ fields:
           - icon: rainy
             text: Rainy
             value: rainy
+          - icon: weather_snowy
+            text: Snowy
+            value: snowy
+          - icon: dark_mode
+            text: Night
+            value: night
       readonly: false
       required: false
       searchable: true
