@@ -1,3 +1,15 @@
+/* Silhouettes of the ride above the footer, on every page. The banner's
+   street is the footer's colour, so the two read as one dark band. On wide
+   screens it spans the full width; on narrow ones it keeps a minimum height
+   and is cropped at the sides instead of shrinking to a sliver. The page
+   colour sits behind it so it matches the pages above, also in dark mode. */
+.banner {
+  flex-shrink: 0;
+  height: max(170px, 25vw);
+  background: url("/banner.svg") center bottom / cover no-repeat, var(--warm-white);
+  pointer-events: none;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
