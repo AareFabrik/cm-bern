@@ -52,16 +52,16 @@ export default function WerdeAktiv({
             einfach, was am Freitag läuft.
           </p>
           <div className={styles.actions}>
-            <a className={styles.button} href="https://t.me/staycritical" target="_blank" rel="noopener noreferrer">
-              Chat «Stay Critical»
+            <a className={styles.button} href="https://t.me/+22KY1kJclE04Zjg0" target="_blank" rel="noopener noreferrer">
+              Chat «CM Bern»
             </a>
             <a
               className={styles.buttonSecondary}
-              href="https://t.me/CM_DiesUndDas"
+              href="https://t.me/staycritical"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Chat «CM Dies+Das»
+              Chat «Stay Critical»
             </a>
           </div>
         </li>
@@ -71,7 +71,7 @@ export default function WerdeAktiv({
           <h3>Komm an ein offenes Treffen</h3>
           <p>
             Die offenen Treffen finden immer kurz nach einer CM statt. Ort und Zeit werden im
-            Telegram-Chat «Bern - CM» veröffentlicht.
+            Telegram-Chat «CM Bern» veröffentlicht.
           </p>
         </li>
       </ul>

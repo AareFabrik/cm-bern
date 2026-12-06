@@ -90,11 +90,11 @@ export default function WagenBauen() {
           </a>
           <a
             className={styles.buttonSecondary}
-            href="https://t.me/staycritical"
+            href="https://t.me/+22KY1kJclE04Zjg0"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Chat «Stay Critical»
+            Chat «CM Bern»
           </a>
         </div>
       </section>

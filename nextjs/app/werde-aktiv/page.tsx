@@ -5,6 +5,7 @@ import SiteChrome from "../SiteChrome";
 import pageStyles from "../rides/[id]/ride.module.css";
 import Flyern from "./Flyern";
 import Guides, { type Guide } from "./Guides";
+import VernetzeDich from "./VernetzeDich";
 import WagenBauen from "./WagenBauen";
 import WerdeKreativ from "./WerdeKreativ";
 import styles from "./aktiv.module.css";
@@ -16,6 +17,14 @@ export const metadata: Metadata = {
 };
 
 const guides: Guide[] = [
+  {
+    id: "vernetze-dich",
+    icon: "chat",
+    color: BIKE_COLORS[2],
+    title: "Vernetze dich",
+    teaser: "Telegram-Chats und Instagram rund um die Critical Mass.",
+    Content: VernetzeDich,
+  },
   {
     id: "flyern",
     icon: "megaphone",
