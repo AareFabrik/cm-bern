@@ -37,7 +37,8 @@ New collection `ride_submissions`:
 - Schema changes go into `directus/schema.yaml` (applied on deploy).
 - Permissions are not part of the snapshot and are set by hand in prod (documented in
   `deploy/README.md`): the role behind `DIRECTUS_API_KEY` needs
-  - `directus_files`: create; update (`folder`, `title`) and delete, both limited to files the API user uploaded; read
+  - `directus_files`: create; read (at least `id`, `type`, needed to read the new file back); delete limited to
+    files the API user uploaded (`uploaded_by = $CURRENT_USER`)
   - `ride_submissions`: create (fields `ride`, `file`, `consent` only — **not** `status`), read
 
 ## 2. Upload flow
@@ -46,13 +47,16 @@ New collection `ride_submissions`:
 
 - Section "Deine Bilder & Videos" below the ride details; shown only for rides that have started
   (start time ≤ now).
-- File input (`accept="image/*,video/*"`, multiple), required consent checkbox, hidden honeypot
+- File input (`accept` = the allow-list plus HEIC/HEIF so they can be picked, multiple), required consent checkbox, hidden honeypot
   field `website` (same pattern as the contact form).
 - Images larger than 2560 px on the long side are resized in the browser (canvas → JPEG,
-  quality 0.85) before upload. GIF/unsupported formats are sent unchanged.
-- Files are uploaded **one request per file** with `XMLHttpRequest` so each shows a progress bar
+  quality 0.85) before upload. HEIC/HEIF is always converted to JPEG when the browser can decode it;
+  otherwise the file is skipped with "Dieses Format kann nicht angezeigt werden. Bitte als JPEG senden."
+  GIF/other allowed formats are sent unchanged.
+- Files are uploaded **one request per file** with `XMLHttpRequest`. The body is the raw file
+  (`Content-Type` = its MIME type, `X-Filename` = URI-encoded name), not multipart. Each shows a progress bar
   and a per-file success/error state.
-- Client-side pre-checks (size ≤ 200 MB, image/video type) for fast feedback; the server checks
+- Client-side pre-checks (size ≤ 200 MB, allow-listed type) for fast feedback; the server checks
   again.
 - After success: message "Danke! Deine Bilder werden nach einer kurzen Prüfung angezeigt."
 
@@ -64,17 +68,21 @@ server action body limit.
 1. Ride id must be an integer and belong to a published ride that has started → else 404.
 2. Query params `consent=1` required → else 400. Honeypot `website` param non-empty →
    respond 200 and discard (pretend success).
-3. `Content-Length` header required and ≤ 200 MB (plus small multipart overhead) → else 413.
-4. Rate limit: max 30 uploads per client IP (`X-Forwarded-For` first hop from nginx) per hour,
-   in-memory sliding window → else 429. In-memory is acceptable: the site runs as one container.
-5. Stream `request.body` unchanged to Directus `POST /files` (forwarding the browser's
-   `multipart/form-data` content type, `duplex: "half"`) with the API key. The browser sends only
-   the `file` part. Since the body is passed through untouched, the server then `PATCH`es the new
-   file to set `folder = DIRECTUS_UPLOAD_FOLDER` and `title = "Einsendung <ride date>"`, so
-   nothing the browser sends decides where the file lands. If the multipart body contained
-   anything other than exactly one file, Directus' response is checked and extra files deleted.
-6. If Directus reports a file type not starting with `image/` or `video/` → delete the file,
-   respond 415.
+3. `Content-Length` header required and ≤ 200 MB (plus small overhead) → else 413. The `Content-Type`
+   must be on the allow-list (JPEG, PNG, WebP, GIF, AVIF, MP4, QuickTime, WebM; no SVG, no HEIC) → else 415.
+4. Rate limits, all checked before any is recorded, using Content-Length as byte weight, in-memory
+   sliding window of one hour → else 429: per client 30 uploads and 2 GB; globally 10 GB. The client is
+   `X-Real-IP` (fallback first `X-Forwarded-For` hop); IPv6 addresses are grouped by /64, IPv4-mapped
+   IPv6 counts as IPv4. The limiter sweeps idle keys once per window and refuses new keys when full.
+   In-memory is acceptable: the site runs as one container.
+5. The server builds the multipart body itself (`folder = DIRECTUS_UPLOAD_FOLDER`, `title = "Einsendung
+   <ride date>"`, then exactly one `file` part with the visitor's bytes piped through, no buffering) and
+   posts it to Directus `POST /files?fields=id,type` with the API key. The visitor controls no Directus
+   file field. If Directus answers without a file (the policy can't read `directus_files`), the upload
+   fails with 500 and is logged.
+6. If the stored type isn't on the allow-list → delete the file, respond 415. This is a cheap guard
+   only: Directus stores the declared part type and doesn't sniff. The protection is the allow-list,
+   `X-Content-Type-Options: nosniff` on served media, and admin review.
 7. Create `ride_submissions` item `{ ride, file, consent: true }` (status defaults to `pending`).
    If that fails, delete the file and respond 500.
 8. Respond 201 `{ ok: true }`. Error responses carry a German message for the form.
@@ -108,9 +116,24 @@ The Directus API key never reaches the browser; Directus needs no public permiss
 
 - `deploy/nginx/cm-bern.conf`, website server block: `location ~ ^/rides/[0-9]+/upload$` with
   `client_max_body_size 210M`, `proxy_request_buffering off`, longer `proxy_read_timeout`.
+- The web container starts through `nextjs/server-wrapper.js`, which sets Node's `requestTimeout` to
+  30 minutes (default 5 minutes would cut off large uploads on slow connections).
 - Directus env: `FILES_MAX_UPLOAD_SIZE=200mb` (and existing nginx limit for the CMS host raised
   to match if needed).
 - New website env `DIRECTUS_UPLOAD_FOLDER` (folder id) in `.env.example` / compose.
+
+## Changes during implementation
+
+- The browser sends the raw file plus `X-Filename`; the server builds the multipart body. The earlier
+  idea (pass the browser's multipart through, then `PATCH` folder/title) is gone, and with it the
+  `directus_files` update permission and the `prepareFile` step.
+- Allow-list of types instead of `image/*`/`video/*`: no SVG (scripts) and no HEIC/HEIF (browsers can't
+  show it, Directus can't thumbnail it). HEIC is converted to JPEG in the browser where possible.
+- Media is served with `X-Content-Type-Options: nosniff`.
+- `directus_files` read (`id`, `type`) is required: the upload response is requested with `fields=id,type`.
+- Byte limits per client and globally on top of the per-client upload count; IPv6 clients keyed by /64;
+  limiter map capped and swept.
+- `nextjs/server-wrapper.js` raises Node's request timeout to 30 minutes.
 
 ## Error handling
 

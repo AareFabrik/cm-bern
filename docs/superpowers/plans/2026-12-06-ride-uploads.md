@@ -4,7 +4,9 @@
 
 **Goal:** Visitors upload images and videos on a ride page; they appear in the ride gallery after a Directus admin approves them.
 
-**Architecture:** A Next.js route handler (`POST /rides/[id]/upload`) validates each request and streams the multipart body unchanged to Directus `/files` with the server's API key, then records a `pending` item in a new Directus collection `ride_submissions`. A Directus Flow emails admins. Approved submissions are loaded with the ride and served through the existing media route and gallery.
+> **Superseded in parts (final review).** The code blocks below show the first iteration. As built: the browser sends the **raw file** (`Content-Type` = MIME type, `X-Filename` header); the server builds the multipart body itself (folder, title, one file part) and posts to `/files?fields=id,type`; there is no `prepareFile`/PATCH step and no `directus_files` update permission (needs create, read `id`/`type`, delete own); the allow-list has no SVG/HEIC (HEIC is converted to JPEG in the browser); media is served with `nosniff`; `createRateLimiter` takes weights (`allow(key, weight, now, { dryRun })`) with per-client 30 uploads and 2 GB per hour plus a global 10 GB per hour, `clientKey` groups IPv6 by /64; `nextjs/server-wrapper.js` raises Node's `requestTimeout` to 30 minutes. See the spec's "Changes during implementation" and the code for the current form.
+
+**Architecture:** A Next.js route handler (`POST /rides/[id]/upload`) validates each request and streams the raw file body, wrapped in a server-built multipart body, to Directus `/files` with the server's API key, then records a `pending` item in a new Directus collection `ride_submissions`. A Directus Flow emails admins. Approved submissions are loaded with the ride and served through the existing media route and gallery.
 
 **Tech Stack:** Next.js 16.2.4 (App Router, route handlers), React 19, Directus 11.17 (Postgres), nginx, Vitest (new, tests only).
 
@@ -37,7 +39,7 @@
 | `nextjs/lib/uploads.ts` (new) | Pure upload rules: limits, messages, request check, media type check. Safe for client and server |
 | `nextjs/lib/rateLimit.ts` (new) | In-memory sliding-window rate limiter |
 | `nextjs/lib/rides.ts` (modify) | Load approved submissions into ride media; `getRideTimestamp`; export Directus URL/auth helpers |
-| `nextjs/lib/directusUpload.ts` (new) | Server-only Directus calls for uploads: stream file, patch, delete, create submission |
+| `nextjs/lib/directusUpload.ts` (new) | Server-only Directus calls for uploads: stream file in a server-built multipart body, delete, create submission |
 | `nextjs/app/rides/[id]/upload/route.ts` (new) | The upload endpoint |
 | `nextjs/app/rides/[id]/uploadClient.ts` (new) | Browser helpers: resize image, XHR upload with progress |
 | `nextjs/app/rides/[id]/RideUploadForm.tsx` + `.module.css` (new) | Upload form UI |
@@ -234,7 +236,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 - Test: `nextjs/lib/rateLimit.test.ts`
 
 **Interfaces:**
-- Produces: `createRateLimiter(options: { limit: number; windowMs: number }): (key: string, now?: number) => boolean` — returns `true` if the hit is allowed (and counts it), `false` if over the limit.
+- Produces: `createRateLimiter(options: { limit: number; windowMs: number }): (key: string, weight?: number, now?: number, options?: { dryRun?: boolean }) => boolean` (plus `maxKeys`, and `clientKey(ip)`) — returns `true` if the weighted hit is allowed (and counts it unless `dryRun`), `false` if over the limit.
 
 - [ ] **Step 1: Write the failing test** — `nextjs/lib/rateLimit.test.ts`
 
@@ -340,7 +342,7 @@ No code; configures local Directus and exports the schema. **Run Directus from t
 
 - [ ] **Step 5: Permissions** (Settings → Access Policies → the policy of the user whose static token is `DIRECTUS_API_KEY`):
   - `ride_submissions`: **Create** with field permissions `ride`, `file`, `consent` only (not `status`); **Read** all fields.
-  - `directus_files`: **Create** all fields; **Update** fields `folder`, `title` with item filter `uploaded_by` `_eq` `$CURRENT_USER`; **Delete** with the same filter; **Read** unchanged (already needed for the gallery).
+  - `directus_files`: **Create** all fields; **Delete** with item filter `uploaded_by` `_eq` `$CURRENT_USER`; **Read** at least `id`, `type` (already needed for the gallery). No update permission.
 
 - [ ] **Step 6: Verify with curl** (main checkout; replace `$KEY` with the local API key, `$RIDE` with a published past ride id)
 
@@ -373,7 +375,7 @@ Expected: only additions for `ride_submissions` (collection, fields, two relatio
 - **Visitor uploads (`ride_submissions`):** the collection comes with the schema. Set up by hand once in prod:
   1. File Library → folder "Einsendungen"; put its id into `DIRECTUS_UPLOAD_FOLDER` in `.env`.
   2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`) and read;
-     `directus_files` create, and update (fields `folder`, `title`) and delete filtered to `uploaded_by = $CURRENT_USER`.
+     `directus_files` create, read (`id`, `type`) and delete filtered to `uploaded_by = $CURRENT_USER`.
   3. Admins approve uploads by setting `status` to "Freigegeben". Deleting a file also deletes its entry.
 ```
 
@@ -589,7 +591,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: `checkUploadRequest`, `isMediaType`, `UPLOAD_MESSAGES` (Task 1); `createRateLimiter` (Task 2); `getRideTimestamp`, `directusEndpoint`, `authHeaders`, `directusFetch` (Task 4); `formatMonth(date: Date | string): string` from `@/lib/format`.
-- Produces: `POST /rides/[id]/upload?consent=1[&website=…]`, body `multipart/form-data` with one `file` part. Responds `201 {"ok":true}` or `{"ok":false,"message":"…"}` with status 400/404/411/413/415/429/500.
+- Produces: `POST /rides/[id]/upload?consent=1[&website=…]`, raw file body (`Content-Type` = MIME type, `X-Filename` = URI-encoded name); the server builds the multipart request for Directus. Responds `201 {"ok":true}` or `{"ok":false,"message":"…"}` with status 400/404/411/413/415/429/500.
 
 - [ ] **Step 1: Read the Next.js route handler docs**
 

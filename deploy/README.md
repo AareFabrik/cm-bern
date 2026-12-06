@@ -61,12 +61,10 @@ Notes:
 - If ports 3000 or 8055 are already used on the server, set `WEB_PORT` / `DIRECTUS_PORT` in `.env` and change the `proxy_pass` lines to match.
 - If `nginx -t` reports a duplicate `map` for `$connection_upgrade`, another site already defines it. Delete the `map { … }` block from `cm-bern.conf`.
 - The config is installed by hand and is **not** updated by CI. Re-copy it when it changes in the repo.
-- **Upload route in nginx:** certbot edits the installed site file, so after pulling this change add the
-  `location ~ ^/rides/[0-9]+/upload$` block from `deploy/nginx/cm-bern.conf` to
-  `/etc/nginx/sites-available/cm-bern.conf` by hand (in the HTTPS server block of the website), then
-  `nginx -t && systemctl reload nginx`.
-- **Email:** set the `EMAIL_*`, `UPLOAD_NOTIFY_EMAIL` and `FLOWS_ENV_ALLOW_LIST` variables in `.env`,
-  otherwise the "Neue Einsendung" mails are not sent.
+- **Upload route in nginx (existing installs only):** certbot edits the installed site file, so on a server
+  that already runs this site, add the `location ~ ^/rides/[0-9]+/upload$` block from
+  `deploy/nginx/cm-bern.conf` to `/etc/nginx/sites-available/cm-bern.conf` by hand (in the HTTPS server block
+  of the website), then `nginx -t && systemctl reload nginx`. A fresh install copies the full conf and has it already.
 
 ## Deploy key
 
@@ -126,8 +124,17 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
   Each deploy replaces all flows on prod with that file and restarts Directus.
   After changing flows in the local admin, run `./directus/export-flows.sh` and commit `flows.json`.
   Flows edited only in the prod admin are lost on the next deploy.
-- **Visitor uploads (`ride_submissions`):** the collection comes with the schema. Set up by hand once in prod:
+- **Visitor uploads (`ride_submissions`):** the collection comes with the schema. Do this setup in Directus
+  **before deploying the change that adds uploads**, otherwise every upload fails. After changing `.env`, recreate
+  the containers (`docker compose up -d`) so the new variables take effect.
   1. File Library → folder "Einsendungen"; put its id into `DIRECTUS_UPLOAD_FOLDER` in `.env`.
   2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`) and read;
-     `directus_files` create, and delete filtered to `uploaded_by = $CURRENT_USER`.
-  3. Admins approve uploads by setting `status` to "Freigegeben". Deleting a file also deletes its entry.
+     `directus_files` create, **read (at least `id`, `type`)** and delete, with delete filtered to
+     `uploaded_by = $CURRENT_USER`. Without read on `directus_files`, Directus answers the file upload with an
+     empty response and uploads fail with a 500.
+  3. Email: set the `EMAIL_*`, `UPLOAD_NOTIFY_EMAIL` and `FLOWS_ENV_ALLOW_LIST` variables in `.env`, otherwise the
+     "Neue Einsendung" mails are not sent.
+  4. The `ride_submissions.file` relation must have on-delete **CASCADE** and `date_created` must exist (special
+     `date-created`). Both come with `directus/schema.yaml` once it is exported with these settings. Deleting a
+     file removes its entry only because of that cascade.
+  5. Admins approve uploads by setting `status` to "Freigegeben".
