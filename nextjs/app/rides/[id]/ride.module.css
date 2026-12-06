@@ -49,13 +49,6 @@
   letter-spacing: -0.02em;
 }
 
-.subtitle {
-  margin-top: -0.5rem;
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 380px) minmax(0, 1fr);

@@ -76,7 +76,6 @@ export default async function RidePage({ params, searchParams }: PageProps<"/rid
         </Link>
 
         <h1 className={styles.title}>Critical Mass {month}</h1>
-        {ride.title && ride.title !== month && <p className={styles.subtitle}>{ride.title}</p>}
 
         <div className={styles.layout}>
           <RideMedia
