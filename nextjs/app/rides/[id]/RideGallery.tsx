@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RideMedia } from "@/lib/rides";
+import { useSwipe } from "./useSwipe";
 import styles from "./RideGallery.module.css";
 
 type Props = {
@@ -9,6 +10,8 @@ type Props = {
   media: RideMedia[];
   /** Describes the ride in alt texts, e.g. "Critical Mass Juli 2026". */
   label: string;
+  /** When given, the gallery offers an upload slide and a "+" tile that call it. */
+  onUpload?: () => void;
 };
 
 function mediaUrl(rideId: number, file: RideMedia, width?: number) {
@@ -25,18 +28,27 @@ function altText(file: RideMedia, index: number, label: string) {
 }
 
 /** The images and videos of a ride: a large view, thumbnails to switch, and a fullscreen view. */
-export default function RideGallery({ rideId, media, label }: Props) {
+export default function RideGallery({ rideId, media, label, onUpload }: Props) {
   const [index, setIndex] = useState(0);
   // Lightbox content is only mounted while open, so a video there stops when it closes.
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const current = media[index];
+  // The stage has one extra slide after the last media item when uploads are possible.
+  const slideCount = media.length + (onUpload ? 1 : 0);
+  const onUploadSlide = index === media.length;
+  const current = media[Math.min(index, media.length - 1)];
   const multiple = media.length > 1;
 
   const step = useCallback(
-    (delta: number) => setIndex((i) => (i + delta + media.length) % media.length),
+    (delta: number) => setIndex((i) => (i + delta + slideCount) % slideCount),
+    [slideCount],
+  );
+  // The lightbox only cycles through real media.
+  const stepLightbox = useCallback(
+    (delta: number) => setIndex((i) => (Math.min(i, media.length - 1) + delta + media.length) % media.length),
     [media.length],
   );
+  const swipe = useSwipe(step);
 
   const openLightbox = () => {
     dialogRef.current?.showModal();
@@ -48,17 +60,24 @@ export default function RideGallery({ rideId, media, label }: Props) {
     const dialog = dialogRef.current;
     if (!dialog || !multiple) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") step(-1);
-      if (event.key === "ArrowRight") step(1);
+      if (event.key === "ArrowLeft") stepLightbox(-1);
+      if (event.key === "ArrowRight") stepLightbox(1);
     };
     dialog.addEventListener("keydown", onKey);
     return () => dialog.removeEventListener("keydown", onKey);
-  }, [multiple, step]);
+  }, [multiple, stepLightbox]);
 
   return (
     <div className={styles.gallery}>
-      <div className={styles.stage}>
-        {current.kind === "video" ? (
+      <div className={styles.stage} {...swipe}>
+        {onUploadSlide ? (
+          <div className={styles.uploadSlide}>
+            <p>Warst du dabei? Zeig uns deine Bilder.</p>
+            <button type="button" className={styles.uploadSlideButton} onClick={onUpload}>
+              Eigene Bilder & Videos hochladen
+            </button>
+          </div>
+        ) : current.kind === "video" ? (
           <video
             key={current.id}
             className={styles.media}
@@ -81,8 +100,8 @@ export default function RideGallery({ rideId, media, label }: Props) {
             />
           </button>
         )}
-        {current.submitted && <span className={styles.badge}>Eingesendet</span>}
-        {multiple && (
+        {!onUploadSlide && current.submitted && <span className={styles.badge}>Eingesendet</span>}
+        {slideCount > 1 && (
           <>
             <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={() => step(-1)} aria-label="Vorheriges">
               ‹
@@ -90,16 +109,18 @@ export default function RideGallery({ rideId, media, label }: Props) {
             <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={() => step(1)} aria-label="Nächstes">
               ›
             </button>
-            <span className={styles.counter}>
-              {index + 1} / {media.length}
-            </span>
+            {!onUploadSlide && (
+              <span className={styles.counter}>
+                {index + 1} / {media.length}
+              </span>
+            )}
           </>
         )}
       </div>
 
-      {current.submitted && current.credit && <p className={styles.credit}>Hochgeladen von: {current.credit}</p>}
+      {!onUploadSlide && current.submitted && current.credit && <p className={styles.credit}>Hochgeladen von: {current.credit}</p>}
 
-      {multiple && (
+      {(multiple || onUpload) && (
         <ul className={styles.thumbs} aria-label="Bilder und Videos">
           {media.map((file, i) => (
             <li key={file.id}>
@@ -126,6 +147,19 @@ export default function RideGallery({ rideId, media, label }: Props) {
               </button>
             </li>
           ))}
+          {onUpload && (
+            <li>
+              <button
+                type="button"
+                className={`${styles.thumb} ${styles.addThumb}`}
+                aria-current={onUploadSlide}
+                aria-label="Eigene Bilder oder Videos hochladen"
+                onClick={onUpload}
+              >
+                +
+              </button>
+            </li>
+          )}
         </ul>
       )}
 
@@ -153,10 +187,10 @@ export default function RideGallery({ rideId, media, label }: Props) {
         </button>
         {multiple && (
           <>
-            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={() => step(-1)} aria-label="Vorheriges">
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={() => stepLightbox(-1)} aria-label="Vorheriges">
               ‹
             </button>
-            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={() => step(1)} aria-label="Nächstes">
+            <button type="button" className={`${styles.arrow} ${styles.next}`} onClick={() => stepLightbox(1)} aria-label="Nächstes">
               ›
             </button>
             <span className={styles.counter}>

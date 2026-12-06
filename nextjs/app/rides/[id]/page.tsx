@@ -6,9 +6,8 @@ import { formatDate, formatMonth, formatTime, WEATHER_LABELS } from "@/lib/forma
 import { getRide } from "@/lib/rides";
 import { isRideOpenForUploads } from "@/lib/uploads";
 import FlyerImage from "../../FlyerImage";
-import RideGallery from "./RideGallery";
+import RideMedia from "./RideMedia";
 import RideMap from "./RideMap";
-import RideUploadForm from "./RideUploadForm";
 import SiteChrome from "../../SiteChrome";
 import rideStyles from "../../rides.module.css";
 import styles from "./ride.module.css";
@@ -53,12 +52,12 @@ export default async function RidePage({ params, searchParams }: PageProps<"/rid
         {ride.title && ride.title !== month && <p className={styles.subtitle}>{ride.title}</p>}
 
         <div className={styles.layout}>
-          {ride.media.length > 0 ? (
-            <div className={styles.gallery}>
-              <RideGallery rideId={ride.id} media={ride.media} label={`Critical Mass ${month}`} />
-            </div>
-          ) : (
-            <div className={styles.flyer}>
+          <RideMedia
+            rideId={ride.id}
+            media={ride.media}
+            label={`Critical Mass ${month}`}
+            canUpload={isRideOpenForUploads(ride.timestamp)}
+            flyer={
               <FlyerImage
                 rideId={ride.id}
                 hasFlyer={false}
@@ -66,8 +65,8 @@ export default async function RidePage({ params, searchParams }: PageProps<"/rid
                 width={960}
                 sizes="(max-width: 800px) 100vw, 380px"
               />
-            </div>
-          )}
+            }
+          />
 
           <div className={styles.details}>
             <dl className={styles.facts}>
@@ -104,15 +103,6 @@ export default async function RidePage({ params, searchParams }: PageProps<"/rid
             {ride.text && <p className={styles.text}>{ride.text}</p>}
           </div>
         </div>
-
-        {isRideOpenForUploads(ride.timestamp) && (
-          <section className={styles.uploadSection} aria-labelledby="upload-title">
-            <h2 id="upload-title" className={styles.sectionTitle}>
-              Deine Bilder & Videos
-            </h2>
-            <RideUploadForm rideId={ride.id} />
-          </section>
-        )}
 
         <section className={styles.routeSection} aria-labelledby="route-title">
           <h2 id="route-title" className={styles.sectionTitle}>

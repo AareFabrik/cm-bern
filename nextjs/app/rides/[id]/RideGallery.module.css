@@ -12,6 +12,8 @@
   overflow: hidden;
   background: #161616;
   border: var(--edge);
+  /* Vertical scrolling stays native; horizontal swipes are handled in useSwipe. */
+  touch-action: pan-y;
 }
 
 .stageButton {
@@ -104,6 +106,51 @@
 .thumb[aria-current="true"] {
   border-color: #121212;
   opacity: 1;
+}
+
+/* The "+" tile at the end of the thumbnails. */
+.addThumb {
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
+.uploadSlide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem 4rem;
+  text-align: center;
+  color: #e5e5e5;
+}
+
+.uploadSlideButton {
+  padding: 0.7rem 1.4rem;
+  font: inherit;
+  font-weight: 700;
+  color: #121212;
+  background: var(--surface);
+  border: var(--edge);
+  border-color: #fff;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.uploadSlideButton:hover {
+  border-color: var(--accent);
+}
+
+.uploadSlideButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 
 .thumbMedia {

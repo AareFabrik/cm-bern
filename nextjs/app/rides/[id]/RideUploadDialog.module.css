@@ -1,0 +1,55 @@
+/* Pop-up with the visitor upload form on /rides/[id]. */
+
+.dialog {
+  width: min(40rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--edge);
+  box-shadow: 0 12px 40px rgba(17, 17, 17, 0.35);
+}
+
+.dialog::backdrop {
+  background: rgba(10, 10, 10, 0.7);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.title {
+  /* Leave room for the close button. */
+  padding-right: 2.75rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  letter-spacing: -0.02em;
+}
+
+.close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--edge);
+  font-size: 1.1rem;
+  color: #fff;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: var(--accent);
+}
+
+.close:focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 2px;
+}

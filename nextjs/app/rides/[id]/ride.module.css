@@ -121,10 +121,6 @@
   gap: 1rem;
 }
 
-.uploadSection {
-  composes: routeSection;
-}
-
 .sectionTitle {
   font-size: clamp(1.5rem, 3vw, 2.2rem);
   font-weight: var(--display-weight);
