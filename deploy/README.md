@@ -61,6 +61,12 @@ Notes:
 - If ports 3000 or 8055 are already used on the server, set `WEB_PORT` / `DIRECTUS_PORT` in `.env` and change the `proxy_pass` lines to match.
 - If `nginx -t` reports a duplicate `map` for `$connection_upgrade`, another site already defines it. Delete the `map { … }` block from `cm-bern.conf`.
 - The config is installed by hand and is **not** updated by CI. Re-copy it when it changes in the repo.
+- **Upload route in nginx:** certbot edits the installed site file, so after pulling this change add the
+  `location ~ ^/rides/[0-9]+/upload$` block from `deploy/nginx/cm-bern.conf` to
+  `/etc/nginx/sites-available/cm-bern.conf` by hand (in the HTTPS server block of the website), then
+  `nginx -t && systemctl reload nginx`.
+- **Email:** set the `EMAIL_*`, `UPLOAD_NOTIFY_EMAIL` and `FLOWS_ENV_ALLOW_LIST` variables in `.env`,
+  otherwise the "Neue Einsendung" mails are not sent.
 
 ## Deploy key
 
@@ -120,3 +126,8 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
   Each deploy replaces all flows on prod with that file and restarts Directus.
   After changing flows in the local admin, run `./directus/export-flows.sh` and commit `flows.json`.
   Flows edited only in the prod admin are lost on the next deploy.
+- **Visitor uploads (`ride_submissions`):** the collection comes with the schema. Set up by hand once in prod:
+  1. File Library → folder "Einsendungen"; put its id into `DIRECTUS_UPLOAD_FOLDER` in `.env`.
+  2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`) and read;
+     `directus_files` create, and delete filtered to `uploaded_by = $CURRENT_USER`.
+  3. Admins approve uploads by setting `status` to "Freigegeben". Deleting a file also deletes its entry.
