@@ -145,16 +145,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   padding: 3.5rem 4rem;
 }
 
-/* Takes the height the caption leaves over, so media and caption always fit the viewport. */
+/* Sized to its content, so the empty area around it is .lightboxContent (a click there closes the lightbox). */
 .lightboxMedia {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-height: 0;
-  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+}
+
+/* With a caption below (max 4.5rem plus the gap), leave room for it. */
+.lightboxMedia:has(+ .lightboxCredit) {
+  max-height: calc(100% - 5.1rem);
 }
 
 .credit {
