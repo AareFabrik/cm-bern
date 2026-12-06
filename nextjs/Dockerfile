@@ -31,6 +31,8 @@ RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nodejs /app/public ./public
+# Wrapper that raises Node's request timeout for large uploads, then starts the standalone server.js
+COPY --from=build --chown=nextjs:nodejs /app/server-wrapper.js ./server-wrapper.js
 USER nextjs
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "server-wrapper.js"]
