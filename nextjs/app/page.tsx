@@ -44,24 +44,25 @@ export default async function Home() {
 
       <main className={styles.main}>
         <section className={styles.hero} aria-labelledby="next-ride">
-          <p className={styles.eyebrow}>Nächste Critical Mass</p>
-          <h1 id="next-ride" className={styles.nextDate}>
-            {date}
-          </h1>
-          <p className={styles.nextWhere}>{where}</p>
-          <LiveMap start={liveWindow.start} end={liveWindow.end} />
-          {nextRide?.flyerId && (
-            <div className={styles.nextFlyer}>
-              <FlyerImage
-                rideId={nextRide.id}
-                hasFlyer
-                alt={`Flyer der nächsten Critical Mass am ${date}`}
-                width={960}
-                sizes="(max-width: 700px) 90vw, 420px"
-                priority
-              />
-            </div>
-          )}
+          <LiveMap start={liveWindow.start} end={liveWindow.end} titleClassName={styles.nextDate}>
+            <p className={styles.eyebrow}>Nächste Critical Mass</p>
+            <h1 id="next-ride" className={styles.nextDate}>
+              {date}
+            </h1>
+            <p className={styles.nextWhere}>{where}</p>
+            {nextRide?.flyerId && (
+              <div className={styles.nextFlyer}>
+                <FlyerImage
+                  rideId={nextRide.id}
+                  hasFlyer
+                  alt={`Flyer der nächsten Critical Mass am ${date}`}
+                  width={960}
+                  sizes="(max-width: 700px) 90vw, 420px"
+                  priority
+                />
+              </div>
+            )}
+          </LiveMap>
         </section>
 
         <section id="rides" className={styles.rides} aria-labelledby="rides-title">
