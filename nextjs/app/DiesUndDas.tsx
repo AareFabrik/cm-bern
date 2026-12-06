@@ -1,5 +1,6 @@
 import { BIKE_COLORS } from "./palette";
 import AndereStaedte from "./werde-aktiv/AndereStaedte";
+import CriticalMaps from "./werde-aktiv/CriticalMaps";
 import Guides, { type Guide } from "./werde-aktiv/Guides";
 import KidicalMass from "./werde-aktiv/KidicalMass";
 import styles from "./werde-aktiv/aktiv.module.css";
@@ -20,6 +21,14 @@ const guides: Guide[] = [
     title: "Andere Städte",
     teaser: "Treffpunkte und Zeiten der Critical Mass in der ganzen Schweiz.",
     Content: AndereStaedte,
+  },
+  {
+    id: "critical-maps",
+    icon: "map",
+    color: BIKE_COLORS[5],
+    title: "Critical Maps",
+    teaser: "Sieh live auf der Karte, wo die Mass gerade fährt.",
+    Content: CriticalMaps,
   },
 ];
 
