@@ -29,7 +29,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rides/[id]/media
     });
     if (!asset.ok) return new Response("Not found", { status: 404 });
 
-    const headers = new Headers({ "Cache-Control": CACHE_CONTROL });
+    const headers = new Headers({ "Cache-Control": CACHE_CONTROL, "X-Content-Type-Options": "nosniff" });
     for (const name of VIDEO_HEADERS) {
       const value = asset.headers.get(name);
       if (value) headers.set(name, value);
@@ -50,6 +50,6 @@ export async function GET(request: Request, ctx: RouteContext<"/rides/[id]/media
   }
 
   return new Response(asset.body, {
-    headers: { "Content-Type": type, "Cache-Control": CACHE_CONTROL },
+    headers: { "Content-Type": type, "Cache-Control": CACHE_CONTROL, "X-Content-Type-Options": "nosniff" },
   });
 }

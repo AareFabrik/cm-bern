@@ -1,4 +1,6 @@
 // Server-side Directus calls for visitor uploads. Uses the API key: import only from route handlers.
+// The visitor's raw file bytes are wrapped in a multipart body we build ourselves, so visitors
+// can't set Directus file fields (folder, storage, uploaded_by, ...) or upload several files.
 
 import { authHeaders, directusEndpoint, directusFetch } from "@/lib/rides";
 
@@ -16,15 +18,85 @@ export function parseUploadedFiles(json: unknown): UploadedFile[] {
   });
 }
 
-/** Passes the browser's multipart body unchanged to Directus, without buffering it. */
-export async function streamToDirectus(body: ReadableStream<Uint8Array>, contentType: string): Promise<UploadedFile[]> {
+/** Makes a client-supplied file name safe for a Content-Disposition header. */
+export function sanitizeFileName(raw: string | null | undefined): string {
+  let name = raw ?? "";
+  try {
+    name = decodeURIComponent(name);
+  } catch {
+    // Malformed encoding: use the text as sent.
+  }
+  name = name.replace(/[\r\n"\\/]/g, "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 200).trim();
+  return name || "upload";
+}
+
+/**
+ * Builds the multipart body for Directus: our own text fields, then one file part whose bytes
+ * are piped through from `body` without buffering. Visitors never control the fields.
+ */
+export function buildMultipartStream(input: {
+  boundary: string;
+  fields: Record<string, string>;
+  fileName: string;
+  fileType: string;
+  body: ReadableStream<Uint8Array>;
+}): ReadableStream<Uint8Array> {
+  const { boundary, fields, fileName, fileType, body } = input;
+  const encoder = new TextEncoder();
+  let preamble = "";
+  for (const [name, value] of Object.entries(fields)) {
+    preamble += `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`;
+  }
+  preamble += `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName}"\r\nContent-Type: ${fileType}\r\n\r\n`;
+
+  const reader = body.getReader();
+  let state: "preamble" | "body" | "done" = "preamble";
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (state === "preamble") {
+        controller.enqueue(encoder.encode(preamble));
+        state = "body";
+      } else if (state === "body") {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.enqueue(encoder.encode(`\r\n--${boundary}--\r\n`));
+          state = "done";
+        } else {
+          controller.enqueue(value);
+        }
+      } else {
+        controller.close();
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
+}
+
+/** Uploads one file to Directus, with folder and title set by us. Returns the stored file(s). */
+export async function uploadToDirectus(input: {
+  body: ReadableStream<Uint8Array>;
+  fileName: string;
+  fileType: string;
+  title: string;
+  signal?: AbortSignal;
+}): Promise<UploadedFile[]> {
+  const boundary = `----cmbern${crypto.randomUUID().replaceAll("-", "")}`;
+  const folder = process.env.DIRECTUS_UPLOAD_FOLDER;
+  if (!folder) console.warn("DIRECTUS_UPLOAD_FOLDER is not set; upload stays in the root folder.");
+  const fields: Record<string, string> = {};
+  if (folder) fields.folder = folder;
+  fields.title = input.title;
+
   // Node's fetch needs `duplex` for a streamed body; the DOM RequestInit type doesn't list it.
   const init: RequestInit & { duplex: "half" } = {
     method: "POST",
-    body,
+    body: buildMultipartStream({ boundary, fields, fileName: input.fileName, fileType: input.fileType, body: input.body }),
     duplex: "half",
     cache: "no-store",
-    headers: { ...authHeaders(), "Content-Type": contentType },
+    signal: input.signal,
+    headers: { ...authHeaders(), "Content-Type": `multipart/form-data; boundary=${boundary}` },
   };
   const response = await fetch(directusEndpoint("/files"), init);
   if (!response.ok) throw new Error(`Directus upload responded ${response.status}: ${await response.text()}`);
@@ -32,19 +104,6 @@ export async function streamToDirectus(body: ReadableStream<Uint8Array>, content
 }
 
 const noStore = { cache: "no-store", next: undefined } as const;
-
-/** Moves a new file into the "Einsendungen" folder and names it. */
-export async function prepareFile(fileId: string, title: string): Promise<void> {
-  const folder = process.env.DIRECTUS_UPLOAD_FOLDER;
-  if (!folder) console.warn("DIRECTUS_UPLOAD_FOLDER is not set; upload stays in the root folder.");
-  const response = await directusFetch(`/files/${encodeURIComponent(fileId)}`, {
-    ...noStore,
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(folder ? { title, folder } : { title }),
-  });
-  if (!response.ok) throw new Error(`Directus file update responded ${response.status}: ${await response.text()}`);
-}
 
 /** Records the upload for review; its status starts as `pending`. */
 export async function createSubmission(rideId: number, fileId: string): Promise<void> {

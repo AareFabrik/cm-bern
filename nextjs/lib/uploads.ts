@@ -3,7 +3,7 @@
 
 export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 
-/** Room for the multipart boundary and part headers around the file. */
+/** Slack on top of the file size limit. */
 const MULTIPART_OVERHEAD = 64 * 1024;
 
 export const UPLOAD_MESSAGES = {
@@ -20,8 +20,25 @@ export function isRideOpenForUploads(timestamp: string, now = new Date()): boole
   return new Date(timestamp).getTime() <= now.getTime();
 }
 
+/** The only file types visitors may upload. Anything else (SVG, HTML, ...) could carry scripts. */
+export const ALLOWED_UPLOAD_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/heic",
+  "image/heif",
+  "image/avif",
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+] as const;
+
+/** True for allow-listed types; case-insensitive, `;` parameters are ignored. */
 export function isMediaType(type: string | null | undefined): boolean {
-  return !!type && (type.startsWith("image/") || type.startsWith("video/"));
+  if (!type) return false;
+  const base = type.split(";")[0].trim().toLowerCase();
+  return (ALLOWED_UPLOAD_TYPES as readonly string[]).includes(base);
 }
 
 export type UploadCheck =

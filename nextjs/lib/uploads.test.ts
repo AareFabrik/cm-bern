@@ -20,6 +20,10 @@ describe("isMediaType", () => {
     expect(isMediaType("image/jpeg")).toBe(true);
     expect(isMediaType("video/mp4")).toBe(true);
     expect(isMediaType("application/pdf")).toBe(false);
+    expect(isMediaType("image/svg+xml")).toBe(false);
+    expect(isMediaType("text/html")).toBe(false);
+    expect(isMediaType("image/jpeg; charset=x")).toBe(true);
+    expect(isMediaType("IMAGE/PNG")).toBe(true);
     expect(isMediaType(null)).toBe(false);
     expect(isMediaType(undefined)).toBe(false);
   });
