@@ -15,7 +15,7 @@ existing gallery.
 - Uploads are **anonymous**: no name or credit field. A **required consent checkbox** confirms
   the uploader took the photo/video and the people shown agree to publication.
 - Admins get an **email for every new upload**, with a link to the entry in Directus.
-- Uploads are possible on ride pages of **published rides whose date is today or earlier**
+- Uploads are possible on ride pages of **published rides that have started** (start time ≤ now)
   (no uploads for future rides).
 
 ## 1. Data model (Directus)
@@ -37,15 +37,15 @@ New collection `ride_submissions`:
 - Schema changes go into `directus/schema.yaml` (applied on deploy).
 - Permissions are not part of the snapshot and are set by hand in prod (documented in
   `deploy/README.md`): the role behind `DIRECTUS_API_KEY` needs
-  - `directus_files`: create, and delete (to remove rejected non-media files), read
+  - `directus_files`: create; update (`folder`, `title`) and delete, both limited to files the API user uploaded; read
   - `ride_submissions`: create (fields `ride`, `file`, `consent` only — **not** `status`), read
 
 ## 2. Upload flow
 
 ### Browser (`RideUploadForm`, client component on the ride page)
 
-- Section "Deine Bilder & Videos" below the gallery; shown only for rides that already took place
-  (date ≤ today).
+- Section "Deine Bilder & Videos" below the ride details; shown only for rides that have started
+  (start time ≤ now).
 - File input (`accept="image/*,video/*"`, multiple), required consent checkbox, hidden honeypot
   field `website` (same pattern as the contact form).
 - Images larger than 2560 px on the long side are resized in the browser (canvas → JPEG,
@@ -61,7 +61,7 @@ New collection `ride_submissions`:
 Route handler rather than a server action, so the body can be streamed and isn't subject to the
 server action body limit.
 
-1. Ride id must be an integer and belong to a published ride with date ≤ today → else 404.
+1. Ride id must be an integer and belong to a published ride that has started → else 404.
 2. Query params `consent=1` required → else 400. Honeypot `website` param non-empty →
    respond 200 and discard (pretend success).
 3. `Content-Length` header required and ≤ 200 MB (plus small multipart overhead) → else 413.
