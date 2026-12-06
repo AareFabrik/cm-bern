@@ -1,13 +1,35 @@
 import { createSubmission, deleteFiles, sanitizeFileName, uploadToDirectus } from "@/lib/directusUpload";
 import { formatMonth } from "@/lib/format";
-import { createRateLimiter } from "@/lib/rateLimit";
+import { clientKey, createRateLimiter } from "@/lib/rateLimit";
 import { getRideTimestamp } from "@/lib/rides";
 import { checkUploadRequest, isMediaType, UPLOAD_MESSAGES } from "@/lib/uploads";
 
 // Visitor uploads of ride images and videos. The request body is the raw file (Content-Type =
 // its MIME type, X-Filename = URI-encoded name); it is streamed into a multipart body to Directus and recorded as a pending `ride_submissions` item for an admin to approve.
 
-const allowUpload = createRateLimiter({ limit: 30, windowMs: 60 * 60 * 1000 });
+const HOUR = 60 * 60 * 1000;
+const GB = 1024 ** 3;
+// Per client: number of uploads and bytes; globally: bytes. All per hour.
+const allowCount = createRateLimiter({ limit: 30, windowMs: HOUR });
+const allowClientBytes = createRateLimiter({ limit: 2 * GB, windowMs: HOUR });
+const allowGlobalBytes = createRateLimiter({ limit: 10 * GB, windowMs: HOUR });
+
+/** Checks all limits first, then records, so a refusal by one doesn't use up quota in the others. */
+function allowUpload(client: string, bytes: number): boolean {
+  const dry = { dryRun: true };
+  const now = Date.now();
+  if (
+    !allowCount(client, 1, now, dry) ||
+    !allowClientBytes(client, bytes, now, dry) ||
+    !allowGlobalBytes("all", bytes, now, dry)
+  ) {
+    return false;
+  }
+  allowCount(client, 1, now);
+  allowClientBytes(client, bytes, now);
+  allowGlobalBytes("all", bytes, now);
+  return true;
+}
 
 function reply(status: number, message?: string) {
   return Response.json(message ? { ok: false, message } : { ok: true }, { status });
@@ -15,10 +37,8 @@ function reply(status: number, message?: string) {
 
 /** nginx sets X-Real-IP; X-Forwarded-For is the fallback for other proxies. */
 function clientIp(request: Request): string {
-  return (
-    request.headers.get("x-real-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    "unknown"
+  return clientKey(
+    request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown",
   );
 }
 
@@ -40,7 +60,7 @@ export async function POST(request: Request, ctx: RouteContext<"/rides/[id]/uplo
   const contentType = request.headers.get("content-type") ?? "";
   if (!request.body) return reply(400, UPLOAD_MESSAGES.failed);
   if (!isMediaType(contentType)) return reply(415, UPLOAD_MESSAGES.type);
-  if (!allowUpload(clientIp(request))) return reply(429, UPLOAD_MESSAGES.rateLimit);
+  if (!allowUpload(clientIp(request), Number(request.headers.get("content-length")))) return reply(429, UPLOAD_MESSAGES.rateLimit);
 
   let files;
   try {
@@ -56,7 +76,8 @@ export async function POST(request: Request, ctx: RouteContext<"/rides/[id]/uplo
     return reply(500, UPLOAD_MESSAGES.failed);
   }
 
-  // Directus' stored type is checked again; anything unexpected is removed.
+  // Cheap guard: Directus stores the type we declared in the multipart part (it doesn't sniff the bytes),
+  // so this only catches surprises. The real protection is the allow-list, `nosniff` and admin review.
   const [file] = files;
   if (files.length !== 1 || !isMediaType(file.type)) {
     await deleteFiles(files.map((f) => f.id));

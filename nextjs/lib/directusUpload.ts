@@ -98,9 +98,23 @@ export async function uploadToDirectus(input: {
     signal: input.signal,
     headers: { ...authHeaders(), "Content-Type": `multipart/form-data; boundary=${boundary}` },
   };
-  const response = await fetch(directusEndpoint("/files"), init);
+  const response = await fetch(directusEndpoint("/files?fields=id,type"), init);
   if (!response.ok) throw new Error(`Directus upload responded ${response.status}: ${await response.text()}`);
-  return parseUploadedFiles(await response.json());
+  // With an API key that can't read the file back, Directus answers 204 (or leaves out `type`).
+  const text = await response.text();
+  let json: unknown = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    // Not JSON: handled below.
+  }
+  const files = parseUploadedFiles(json);
+  if (files.length === 0) {
+    throw new Error(
+      "Directus accepted the upload but returned no file: the API-key policy likely lacks read on directus_files (id, type).",
+    );
+  }
+  return files;
 }
 
 const noStore = { cache: "no-store", next: undefined } as const;
