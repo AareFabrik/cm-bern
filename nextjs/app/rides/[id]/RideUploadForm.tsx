@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { ALLOWED_UPLOAD_TYPES, isMediaType, MAX_UPLOAD_BYTES, UPLOAD_MESSAGES } from "@/lib/uploads";
-import { resizeImage, uploadFile } from "./uploadClient";
+import { effectiveType, isHeic, resizeImage, uploadFile } from "./uploadClient";
 import styles from "./RideUploadForm.module.css";
 
 type Item = {
@@ -19,6 +19,9 @@ const STATE_LABELS: Record<Item["state"], string> = {
   done: "Hochgeladen",
   error: "Fehler",
 };
+
+/** HEIC is picked here but converted to JPEG before upload; the server doesn't accept it. */
+const ACCEPT = [...ALLOWED_UPLOAD_TYPES, "image/heic", "image/heif", ".heic", ".heif"].join(",");
 
 /** Lets visitors send their own images and videos of a ride for review. */
 export default function RideUploadForm({ rideId }: { rideId: number }) {
@@ -46,12 +49,17 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
 
     // One after another, so a slow connection isn't split across several large videos.
     for (const { key, file } of queue) {
-      if (!isMediaType(file.type)) {
+      const type = effectiveType(file);
+      if (!isMediaType(type) && !isHeic(type)) {
         update(key, { state: "error", message: UPLOAD_MESSAGES.type });
         continue;
       }
       update(key, { state: "uploading" });
-      const prepared = file.type.startsWith("image/") ? await resizeImage(file) : file;
+      const prepared = type.startsWith("image/") ? await resizeImage(file) : file;
+      if (!isMediaType(prepared.type)) {
+        update(key, { state: "error", message: isHeic(type) ? UPLOAD_MESSAGES.heicUnsupported : UPLOAD_MESSAGES.type });
+        continue;
+      }
       if (prepared.size > MAX_UPLOAD_BYTES) {
         update(key, { state: "error", message: UPLOAD_MESSAGES.tooLarge });
         continue;
@@ -76,7 +84,7 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
       <form ref={formRef} className={styles.form} onSubmit={onSubmit}>
         <label className={styles.field}>
           <span>Bilder und Videos (max. 200 MB pro Datei)</span>
-          <input type="file" name="files" accept={ALLOWED_UPLOAD_TYPES.join(",")} multiple disabled={busy} />
+          <input type="file" name="files" accept={ACCEPT} multiple disabled={busy} />
         </label>
 
         <label className={styles.consent}>

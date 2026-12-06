@@ -7,16 +7,29 @@ const JPEG_QUALITY = 0.85;
 /** Formats the browser can redraw; others (GIF, SVG, …) are uploaded unchanged. */
 const RESIZABLE = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 
-/** Shrinks large photos to MAX_EDGE as JPEG. Returns the original if it's small or can't be drawn. */
+/** HEIC/HEIF: browsers other than Safari can't show it, so we convert it to JPEG before uploading. */
+export function isHeic(type: string): boolean {
+  return type === "image/heic" || type === "image/heif";
+}
+
+/** The file's MIME type; some browsers leave it empty for .heic/.heif files, so fall back to the name. */
+export function effectiveType(file: { name: string; type: string }): string {
+  if (file.type) return file.type.toLowerCase();
+  return /\.(heic|heif)$/i.test(file.name) ? "image/heic" : "";
+}
+
+/**
+ * Shrinks large photos to MAX_EDGE as JPEG and always converts HEIC/HEIF to JPEG when the browser
+ * can decode it. Returns the original if it's small or can't be drawn.
+ */
 export async function resizeImage(file: File): Promise<File> {
-  if (!RESIZABLE.includes(file.type)) return file;
+  const type = effectiveType(file);
+  if (!RESIZABLE.includes(type)) return file;
+  let bitmap: ImageBitmap | undefined;
   try {
-    const bitmap = await createImageBitmap(file); // applies EXIF orientation
+    bitmap = await createImageBitmap(file); // applies EXIF orientation
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-    if (scale === 1 && file.type !== "image/heic" && file.type !== "image/heif") {
-      bitmap.close();
-      return file;
-    }
+    if (scale === 1 && !isHeic(type)) return file;
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
@@ -25,12 +38,13 @@ export async function resizeImage(file: File): Promise<File> {
     context.fillStyle = "#fff"; // JPEG has no transparency
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
     if (!blob) return file;
     return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.jpg`, { type: "image/jpeg" });
   } catch {
     return file;
+  } finally {
+    bitmap?.close();
   }
 }
 

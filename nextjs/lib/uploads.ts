@@ -12,6 +12,7 @@ export const UPLOAD_MESSAGES = {
   tooLarge: "Die Datei ist grösser als 200 MB.",
   type: "Nur Bilder und Videos sind möglich.",
   rateLimit: "Zu viele Uploads. Bitte versuche es später nochmals.",
+  heicUnsupported: "Dieses Format kann nicht angezeigt werden. Bitte als JPEG senden.",
   failed: "Der Upload hat nicht geklappt. Bitte versuche es später nochmals.",
 } as const;
 
@@ -26,8 +27,6 @@ export const ALLOWED_UPLOAD_TYPES = [
   "image/png",
   "image/webp",
   "image/gif",
-  "image/heic",
-  "image/heif",
   "image/avif",
   "video/mp4",
   "video/quicktime",
