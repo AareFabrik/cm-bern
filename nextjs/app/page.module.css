@@ -79,14 +79,25 @@
   letter-spacing: -0.02em;
 }
 
+/* Same size as a ride card below: one of four in the 1040px row,
+   or one of two on phones. */
 .nextFlyer {
   position: relative;
-  width: min(420px, 90vw);
+  width: min(calc((1040px - 3 * 1.5rem) / 4), 90vw);
   aspect-ratio: 3 / 4;
   margin-top: 1rem;
   overflow: hidden;
   border: var(--edge);
+  /* Slightly tilted, like a flyer pinned to a wall. */
+  rotate: 3deg;
   pointer-events: auto;
+}
+
+@media (max-width: 700px) {
+  .nextFlyer {
+    /* Main has 1.5rem padding per side; the two cards share a 1rem gap. */
+    width: calc((100vw - 3rem - 1rem) / 2);
+  }
 }
 
 

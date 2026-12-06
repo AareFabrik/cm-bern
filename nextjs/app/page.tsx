@@ -57,7 +57,7 @@ export default async function Home() {
                   hasFlyer
                   alt={`Flyer der nächsten Critical Mass am ${date}`}
                   width={960}
-                  sizes="(max-width: 700px) 90vw, 420px"
+                  sizes="(max-width: 700px) 50vw, 242px"
                   priority
                 />
               </div>
