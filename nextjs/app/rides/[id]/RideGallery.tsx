@@ -97,6 +97,8 @@ export default function RideGallery({ rideId, media, label }: Props) {
         )}
       </div>
 
+      {current.submitted && current.credit && <p className={styles.credit}>Hochgeladen von: {current.credit}</p>}
+
       {multiple && (
         <ul className={styles.thumbs} aria-label="Bilder und Videos">
           {media.map((file, i) => (
@@ -143,6 +145,9 @@ export default function RideGallery({ rideId, media, label }: Props) {
             <img key={current.id} className={styles.lightboxMedia} src={mediaUrl(rideId, current, 1920)} alt={altText(current, index, label)} />
           )}
         </div>
+        {current.submitted && current.credit && (
+          <p className={`${styles.credit} ${styles.lightboxCredit}`}>Hochgeladen von: {current.credit}</p>
+        )}
         <button type="button" className={styles.close} onClick={closeLightbox} aria-label="Schliessen">
           ✕
         </button>

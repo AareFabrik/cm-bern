@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { ALLOWED_UPLOAD_TYPES, isMediaType, MAX_UPLOAD_BYTES, UPLOAD_MESSAGES } from "@/lib/uploads";
+import { ALLOWED_UPLOAD_TYPES, isMediaType, MAX_CREDIT_LENGTH, MAX_UPLOAD_BYTES, sanitizeCredit, UPLOAD_MESSAGES } from "@/lib/uploads";
 import { effectiveType, isHeic, resizeImage, uploadFile } from "./uploadClient";
 import styles from "./RideUploadForm.module.css";
 
@@ -43,6 +43,7 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
     setError(null);
     setBusy(true);
     const honeypot = String(form.get("website") ?? "");
+    const credit = sanitizeCredit(String(form.get("credit") ?? ""));
     const batch = Date.now();
     const queue = files.map((file, i) => ({ key: `${batch}-${i}`, file }));
     setItems(queue.map(({ key, file }) => ({ key, name: file.name, state: "waiting", progress: 0 })));
@@ -64,7 +65,7 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
         update(key, { state: "error", message: UPLOAD_MESSAGES.tooLarge });
         continue;
       }
-      const message = await uploadFile(rideId, prepared, honeypot, (progress) => update(key, { progress }));
+      const message = await uploadFile(rideId, prepared, honeypot, credit, (progress) => update(key, { progress }));
       update(key, message ? { state: "error", message } : { state: "done", progress: 1 });
     }
 
@@ -85,6 +86,14 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
         <label className={styles.field}>
           <span>Bilder und Videos (max. 200 MB pro Datei)</span>
           <input type="file" name="files" accept={ACCEPT} multiple disabled={busy} />
+        </label>
+
+        <label className={styles.field}>
+          <span>Dein Name (optional)</span>
+          <input type="text" name="credit" maxLength={MAX_CREDIT_LENGTH} autoComplete="name" disabled={busy} />
+          <small className={styles.hint}>
+            Wird bei deinen Bildern und Videos als «Hochgeladen von: Name» angezeigt, sobald sie freigegeben sind.
+          </small>
         </label>
 
         <label className={styles.consent}>

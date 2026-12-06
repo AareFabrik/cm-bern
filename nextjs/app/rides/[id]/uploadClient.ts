@@ -53,6 +53,7 @@ export function uploadFile(
   rideId: number,
   file: File,
   honeypot: string,
+  credit: string | null,
   onProgress: (fraction: number) => void,
 ): Promise<string | null> {
   return new Promise((resolve) => {
@@ -64,6 +65,7 @@ export function uploadFile(
     // The endpoint takes the raw file as the body; type and name travel in headers.
     xhr.setRequestHeader("Content-Type", file.type);
     xhr.setRequestHeader("X-Filename", encodeURIComponent(file.name));
+    if (credit) xhr.setRequestHeader("X-Credit", encodeURIComponent(credit));
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(event.loaded / event.total);
     };

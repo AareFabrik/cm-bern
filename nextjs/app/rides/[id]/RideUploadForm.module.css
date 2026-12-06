@@ -39,6 +39,12 @@
   font-weight: 400;
 }
 
+.hint {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
 .field input:focus-visible,
 .consent input:focus-visible,
 .submit:focus-visible {

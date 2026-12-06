@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { checkUploadRequest, isMediaType, isRideOpenForUploads, MAX_UPLOAD_BYTES, UPLOAD_MESSAGES } from "./uploads";
+import {
+  checkUploadRequest,
+  isMediaType,
+  isRideOpenForUploads,
+  MAX_CREDIT_LENGTH,
+  MAX_UPLOAD_BYTES,
+  sanitizeCredit,
+  UPLOAD_MESSAGES,
+} from "./uploads";
 
 const now = new Date("2026-07-31T20:00:00Z");
 const started = "2026-07-31T17:15:00Z";
@@ -52,5 +60,30 @@ describe("checkUploadRequest", () => {
   it("rejects bodies over the limit plus multipart overhead", () => {
     expect(checkUploadRequest({ ...valid, contentLength: String(MAX_UPLOAD_BYTES + 10_000) }).ok).toBe(true);
     expect(checkUploadRequest({ ...valid, contentLength: String(MAX_UPLOAD_BYTES + 1024 * 1024) })).toEqual({ ok: false, status: 413, message: UPLOAD_MESSAGES.tooLarge });
+  });
+});
+
+describe("sanitizeCredit", () => {
+  it("returns null for empty input", () => {
+    expect(sanitizeCredit(null)).toBeNull();
+    expect(sanitizeCredit(undefined)).toBeNull();
+    expect(sanitizeCredit("")).toBeNull();
+    expect(sanitizeCredit(" \t\n ")).toBeNull();
+  });
+  it("trims and collapses whitespace", () => {
+    expect(sanitizeCredit("  Anna  Muster ")).toBe("Anna Muster");
+  });
+  it("decodes URI-encoded input", () => {
+    expect(sanitizeCredit(encodeURIComponent("Zoë Müller"))).toBe("Zoë Müller");
+  });
+  it("keeps malformed encoding literally", () => {
+    expect(sanitizeCredit("%E0%A4%A")).toBe("%E0%A4%A");
+  });
+  it("removes control and format characters", () => {
+    expect(sanitizeCredit("An\r\nna\tMu\u202Edster")).toBe("AnnaMudster");
+  });
+  it("cuts to the maximum length by code point", () => {
+    expect(sanitizeCredit("x".repeat(100))).toHaveLength(MAX_CREDIT_LENGTH);
+    expect(Array.from(sanitizeCredit("😀".repeat(100))!)).toHaveLength(MAX_CREDIT_LENGTH);
   });
 });

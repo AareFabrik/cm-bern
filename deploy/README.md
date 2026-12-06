@@ -128,7 +128,7 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
   **before deploying the change that adds uploads**, otherwise every upload fails. After changing `.env`, recreate
   the containers (`docker compose up -d`) so the new variables take effect.
   1. File Library → folder "Einsendungen"; put its id into `DIRECTUS_UPLOAD_FOLDER` in `.env`.
-  2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`) and read;
+  2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`, `credit`) and read (admins can edit or clear `credit` before approving);
      `directus_files` create, **read (at least `id`, `type`)** and delete, with delete filtered to
      `uploaded_by = $CURRENT_USER`. Without read on `directus_files`, Directus answers the file upload with an
      empty response and uploads fail with a 500.

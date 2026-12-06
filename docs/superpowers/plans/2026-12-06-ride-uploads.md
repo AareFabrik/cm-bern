@@ -19,7 +19,7 @@
 - Rate limit: **30 uploads per client IP per hour**, in memory.
 - Images resized in the browser to max **2560 px** on the long side, **JPEG quality 0.85**.
 - Uploads only for **published rides that have started** (ride `timestamp` ≤ now).
-- Uploads are anonymous: no name field. Required consent checkbox.
+- Uploads are anonymous, with an optional uploader name (`credit`, max 80, shown as "Hochgeladen von: <name>"). Required consent checkbox.
 - The Directus API key never reaches the browser. Directus gets no public permissions.
 - `nextjs/AGENTS.md`: this Next.js version differs from training data — read the relevant guide in `nextjs/node_modules/next/dist/docs/` before writing route handler code.
 - Error messages (exact text):
@@ -325,7 +325,7 @@ No code; configures local Directus and exports the schema. **Run Directus from t
 - Modify: `deploy/README.md` (manual prod setup)
 
 **Interfaces:**
-- Produces (used by Tasks 4, 5, 8): collection `ride_submissions` with fields `id` (integer), `status` (string: `pending` | `approved` | `rejected`, default `pending`), `ride` (M2O → `critical_maps`), `file` (M2O → `directus_files`, uuid), `consent` (boolean), `date_created` (timestamp). File folder "Einsendungen" whose id goes into env `DIRECTUS_UPLOAD_FOLDER`.
+- Produces (used by Tasks 4, 5, 8): collection `ride_submissions` with fields `id` (integer), `status` (string: `pending` | `approved` | `rejected`, default `pending`), `ride` (M2O → `critical_maps`), `file` (M2O → `directus_files`, uuid), `consent` (boolean), `credit` (string, max 80, optional), `date_created` (timestamp). File folder "Einsendungen" whose id goes into env `DIRECTUS_UPLOAD_FOLDER`.
 
 - [ ] **Step 1: Start local Directus** (main checkout): `docker compose up -d`, open http://localhost:8055/admin.
 
@@ -336,12 +336,13 @@ No code; configures local Directus and exports the schema. **Run Directus from t
   - `ride`: Many-to-One → `critical_maps`, required, display template `{{timestamp}}`; relation on delete of the ride: **Delete** (cascade).
   - `file`: File (single file), required, display: Image; relation on delete of the file: **Delete** (cascade, so deleting a rejected file also removes its entry).
   - `consent`: Boolean (toggle), required, default `false`, label "Einwilligung bestätigt".
-  - Layout of the collection list: table with columns `file`, `ride`, `status`, `date_created`, sorted by `date_created` descending.
+  - `credit`: Input, string, max length 80, optional, label "Hochgeladen von", note "Vom Uploader angegeben; vor der Freigabe prüfen".
+  - Layout of the collection list: table with columns `file`, `ride`, `status`, `credit`, `date_created`, sorted by `date_created` descending.
 
 - [ ] **Step 4: Create folder** File Library → New Folder "Einsendungen". Copy its id from the URL (`/admin/files/folders/<id>`) into `nextjs/.env.local` (main checkout and worktree) as `DIRECTUS_UPLOAD_FOLDER=<id>`.
 
 - [ ] **Step 5: Permissions** (Settings → Access Policies → the policy of the user whose static token is `DIRECTUS_API_KEY`):
-  - `ride_submissions`: **Create** with field permissions `ride`, `file`, `consent` only (not `status`); **Read** all fields.
+  - `ride_submissions`: **Create** with field permissions `ride`, `file`, `consent`, `credit` only (not `status`); **Read** all fields.
   - `directus_files`: **Create** all fields; **Delete** with item filter `uploaded_by` `_eq` `$CURRENT_USER`; **Read** at least `id`, `type` (already needed for the gallery). No update permission.
 
 - [ ] **Step 6: Verify with curl** (main checkout; replace `$KEY` with the local API key, `$RIDE` with a published past ride id)
@@ -374,7 +375,7 @@ Expected: only additions for `ride_submissions` (collection, fields, two relatio
 ```markdown
 - **Visitor uploads (`ride_submissions`):** the collection comes with the schema. Set up by hand once in prod:
   1. File Library → folder "Einsendungen"; put its id into `DIRECTUS_UPLOAD_FOLDER` in `.env`.
-  2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`) and read;
+  2. Policy of the `DIRECTUS_API_KEY` user: `ride_submissions` create (fields `ride`, `file`, `consent`, `credit`) and read;
      `directus_files` create, read (`id`, `type`) and delete filtered to `uploaded_by = $CURRENT_USER`.
   3. Admins approve uploads by setting `status` to "Freigegeben". Deleting a file also deletes its entry.
 ```

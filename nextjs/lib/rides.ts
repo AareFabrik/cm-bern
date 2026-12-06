@@ -1,6 +1,8 @@
 // Server-side access to Critical Mass rides stored in Directus (collection `critical_maps`).
 // Only import this from server components and route handlers: it uses the Directus API key.
 
+import { sanitizeCredit } from "@/lib/uploads";
+
 export type Weather = "sunny" | "cloudy" | "rainy" | "snowy" | "night";
 
 const WEATHERS: readonly string[] = ["sunny", "cloudy", "rainy", "snowy", "night"] satisfies Weather[];
@@ -28,6 +30,8 @@ export type RideMedia = {
   height: number | null;
   /** Uploaded by a visitor and approved in Directus (collection `ride_submissions`). */
   submitted: boolean;
+  /** Optional uploader name of an approved visitor upload; always null for the ride's own files. */
+  credit: string | null;
 };
 
 export type RideWithRoute = Ride & {
@@ -141,7 +145,7 @@ async function queryRides(params: Record<string, string>): Promise<DirectusRide[
 
 /** Approved visitor uploads of a ride, oldest first. Empty on any error. */
 async function getApprovedSubmissions(rideId: number, withDetails: boolean): Promise<RideMedia[]> {
-  const fields = ["file.id", "file.type", ...(withDetails ? ["file.title", "file.width", "file.height"] : [])];
+  const fields = ["credit", "file.id", "file.type", ...(withDetails ? ["file.title", "file.width", "file.height"] : [])];
   const query = new URLSearchParams({
     "filter[ride][_eq]": String(rideId),
     "filter[status][_eq]": "approved",
@@ -155,7 +159,7 @@ async function getApprovedSubmissions(rideId: number, withDetails: boolean): Pro
       console.error(`Directus submissions request failed: ${response.status}`);
       return [];
     }
-    const json = (await response.json()) as { data: { file: DirectusFile | null }[] };
+    const json = (await response.json()) as { data: { file: DirectusFile | null; credit?: string | null }[] };
     return toSubmissionMedia(json.data);
   } catch (error) {
     console.error("Directus submissions request failed:", error);
@@ -186,7 +190,7 @@ function toMediaKind(type: string | null): RideMedia["kind"] | null {
   return null;
 }
 
-function fileToMedia(file: DirectusFile | null | undefined, submitted: boolean): RideMedia[] {
+function fileToMedia(file: DirectusFile | null | undefined, submitted: boolean, credit: string | null = null): RideMedia[] {
   const kind = toMediaKind(file?.type ?? null);
   if (!file || !kind) return [];
   return [
@@ -199,6 +203,7 @@ function fileToMedia(file: DirectusFile | null | undefined, submitted: boolean):
       width: file.width ?? null,
       height: file.height ?? null,
       submitted,
+      credit,
     },
   ];
 }
@@ -208,8 +213,9 @@ function toMedia(files: DirectusRide["files"]): RideMedia[] {
 }
 
 /** Gallery media of approved visitor uploads. */
-export function toSubmissionMedia(rows: { file: DirectusFile | null }[]): RideMedia[] {
-  return rows.flatMap(({ file }) => fileToMedia(file, true));
+export function toSubmissionMedia(rows: { file: DirectusFile | null; credit?: string | null }[]): RideMedia[] {
+  // Admins can type anything into `credit` in Directus, so it is cleaned again here.
+  return rows.flatMap(({ file, credit }) => fileToMedia(file, true, sanitizeCredit(credit)));
 }
 
 function firstImageId(files: DirectusRide["files"]): string | null {

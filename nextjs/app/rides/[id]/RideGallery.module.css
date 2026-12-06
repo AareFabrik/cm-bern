@@ -153,6 +153,21 @@
   object-fit: contain;
 }
 
+.credit {
+  font-size: 0.85rem;
+  color: #555;
+  overflow-wrap: anywhere;
+}
+
+.lightboxCredit {
+  position: absolute;
+  left: 4rem;
+  right: 4rem;
+  bottom: 0.9rem;
+  text-align: center;
+  color: #e5e5e5;
+}
+
 .close {
   position: absolute;
   top: 0.75rem;

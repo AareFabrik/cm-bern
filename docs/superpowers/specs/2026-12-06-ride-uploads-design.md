@@ -12,8 +12,10 @@ existing gallery.
 ## Decisions
 
 - Images **and** videos are accepted.
-- Uploads are **anonymous**: no name or credit field. A **required consent checkbox** confirms
-  the uploader took the photo/video and the people shown agree to publication.
+- Uploads are anonymous but may carry an **optional uploader name** (`credit`, max 80 characters),
+  shown as "Hochgeladen von: <name>" once approved; admins can edit or clear it before approving.
+  A **required consent checkbox** confirms the uploader took the photo/video and the people shown
+  agree to publication.
 - Admins get an **email for every new upload**, with a link to the entry in Directus.
 - Uploads are possible on ride pages of **published rides that have started** (start time ≤ now)
   (no uploads for future rides).
@@ -29,6 +31,7 @@ New collection `ride_submissions`:
 | `ride`         | M2O → `critical_maps`     | required; on ride delete: delete submission              |
 | `file`         | M2O → `directus_files`    | required; file preview shown in the admin form           |
 | `consent`      | boolean                   | required, always `true` for website submissions          |
+| `credit`       | string, max 80            | optional; name given by the uploader, editable by admins |
 | `date_created` | timestamp, special `date-created` |                                                 |
 
 - Admin list view: sorted by `-date_created`, showing file preview, ride, status.
@@ -39,7 +42,7 @@ New collection `ride_submissions`:
   `deploy/README.md`): the role behind `DIRECTUS_API_KEY` needs
   - `directus_files`: create; read (at least `id`, `type`, needed to read the new file back); delete limited to
     files the API user uploaded (`uploaded_by = $CURRENT_USER`)
-  - `ride_submissions`: create (fields `ride`, `file`, `consent` only — **not** `status`), read
+  - `ride_submissions`: create (fields `ride`, `file`, `consent`, `credit` only — **not** `status`), read
 
 ## 2. Upload flow
 
@@ -83,7 +86,7 @@ server action body limit.
 6. If the stored type isn't on the allow-list → delete the file, respond 415. This is a cheap guard
    only: Directus stores the declared part type and doesn't sniff. The protection is the allow-list,
    `X-Content-Type-Options: nosniff` on served media, and admin review.
-7. Create `ride_submissions` item `{ ride, file, consent: true }` (status defaults to `pending`).
+7. Create `ride_submissions` item `{ ride, file, consent: true, credit? }` (`credit` only when given; status defaults to `pending`).
    If that fails, delete the file and respond 500.
 8. Respond 201 `{ ok: true }`. Error responses carry a German message for the form.
 
@@ -129,6 +132,10 @@ The Directus API key never reaches the browser; Directus needs no public permiss
   `directus_files` update permission and the `prepareFile` step.
 - Allow-list of types instead of `image/*`/`video/*`: no SVG (scripts) and no HEIC/HEIF (browsers can't
   show it, Directus can't thumbnail it). HEIC is converted to JPEG in the browser where possible.
+- Optional uploader name: field `credit` (max 80), form field "Dein Name (optional)", header `X-Credit`
+  (URI-encoded), cleaned by `sanitizeCredit` on the client, in the upload route and again when loaded; shown as
+  "Hochgeladen von: <name>" under the gallery image and in the lightbox. `createSubmission` sends `credit` only
+  when set, so a Directus without the field still accepts anonymous uploads.
 - Media is served with `X-Content-Type-Options: nosniff`.
 - `directus_files` read (`id`, `type`) is required: the upload response is requested with `fields=id,type`.
 - Byte limits per client and globally on top of the per-client upload count; IPv6 clients keyed by /64;
@@ -157,6 +164,6 @@ The Directus API key never reaches the browser; Directus needs no public permiss
 
 ## Out of scope
 
-- Uploader names/credits, editing or deleting own uploads.
+- Editing or deleting own uploads.
 - Video transcoding or thumbnail generation (the gallery already uses the first frame).
 - Automatic image moderation.

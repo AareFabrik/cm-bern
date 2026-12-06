@@ -119,13 +119,13 @@ export async function uploadToDirectus(input: {
 
 const noStore = { cache: "no-store", next: undefined } as const;
 
-/** Records the upload for review; its status starts as `pending`. */
-export async function createSubmission(rideId: number, fileId: string): Promise<void> {
+/** Records the upload for review; its status starts as `pending`. `credit` is only sent when given. */
+export async function createSubmission(rideId: number, fileId: string, credit: string | null): Promise<void> {
   const response = await directusFetch("/items/ride_submissions", {
     ...noStore,
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ride: rideId, file: fileId, consent: true }),
+    body: JSON.stringify({ ride: rideId, file: fileId, consent: true, ...(credit ? { credit } : {}) }),
   });
   if (!response.ok) throw new Error(`Directus submission responded ${response.status}: ${await response.text()}`);
 }

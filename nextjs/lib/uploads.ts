@@ -3,6 +3,24 @@
 
 export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 
+export const MAX_CREDIT_LENGTH = 80;
+
+/**
+ * Cleans the optional uploader name: decodes it if URI-encoded, drops control and format characters
+ * (CR/LF, bidi overrides, ...), collapses whitespace and cuts it to MAX_CREDIT_LENGTH. Null if nothing is left.
+ */
+export function sanitizeCredit(raw: string | null | undefined): string | null {
+  let text = raw ?? "";
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    // Malformed encoding: use the text as sent.
+  }
+  text = text.replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim();
+  text = Array.from(text).slice(0, MAX_CREDIT_LENGTH).join("").trim();
+  return text || null;
+}
+
 /** Slack on top of the file size limit. */
 const MULTIPART_OVERHEAD = 64 * 1024;
 
