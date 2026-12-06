@@ -17,9 +17,11 @@ function mediaUrl(rideId: number, file: RideMedia, width?: number) {
 }
 
 function altText(file: RideMedia, index: number, label: string) {
+  const kind = file.kind === "video" ? "Video" : "Bild";
+  if (file.submitted) return `Eingesendetes ${kind} ${index + 1} der ${label}`;
   if (file.title) return file.title;
   if (index === 0 && file.kind === "image") return `Flyer der ${label}`;
-  return `${file.kind === "video" ? "Video" : "Bild"} ${index + 1} der ${label}`;
+  return `${kind} ${index + 1} der ${label}`;
 }
 
 /** The images and videos of a ride: a large view, thumbnails to switch, and a fullscreen view. */
@@ -79,6 +81,7 @@ export default function RideGallery({ rideId, media, label }: Props) {
             />
           </button>
         )}
+        {current.submitted && <span className={styles.badge}>Eingesendet</span>}
         {multiple && (
           <>
             <button type="button" className={`${styles.arrow} ${styles.prev}`} onClick={() => step(-1)} aria-label="Vorheriges">
@@ -117,6 +120,7 @@ export default function RideGallery({ rideId, media, label }: Props) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={styles.thumbMedia} src={mediaUrl(rideId, file, 320)} alt="" loading="lazy" />
                 )}
+                {file.submitted && <span className={`${styles.badge} ${styles.thumbBadge}`} aria-hidden="true">Eingesendet</span>}
               </button>
             </li>
           ))}
