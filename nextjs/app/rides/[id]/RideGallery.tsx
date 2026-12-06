@@ -166,7 +166,7 @@ export default function RideGallery({ rideId, media, label, onUpload }: Props) {
       <dialog
         ref={dialogRef}
         className={styles.lightbox}
-        aria-label={altText(current, index, label)}
+        aria-label={altText(current, Math.min(index, media.length - 1), label)}
         onClose={() => setLightboxOpen(false)}
         // A click on the backdrop (the dialog itself, not its content) closes it.
         onClick={(event) => event.target === event.currentTarget && closeLightbox()}

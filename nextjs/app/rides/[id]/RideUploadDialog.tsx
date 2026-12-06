@@ -13,6 +13,7 @@ type Props = {
 /** Modal holding the visitor upload form. The form stays mounted while closed, so a running batch keeps going. */
 export default function RideUploadDialog({ rideId, open, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedBackdrop = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -27,8 +28,12 @@ export default function RideUploadDialog({ rideId, open, onClose }: Props) {
       className={styles.dialog}
       aria-labelledby="upload-title"
       onClose={onClose}
-      // A click on the backdrop (the dialog itself, not its content) closes it.
-      onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
+      // A press and release both on the backdrop (the dialog itself, not its content) close it.
+      onPointerDown={(event) => (pressedBackdrop.current = event.target === event.currentTarget)}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && pressedBackdrop.current) event.currentTarget.close();
+        pressedBackdrop.current = false;
+      }}
     >
       <div className={styles.content}>
         <h2 id="upload-title" className={styles.title}>
