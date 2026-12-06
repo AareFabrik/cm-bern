@@ -2,11 +2,13 @@ import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
 import { jsonLdScript, rideEventJsonLd, usualMeetingTime, websiteJsonLd } from "@/lib/structuredData";
+import { bernDay, liveMapWindow } from "@/lib/liveMap";
 import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from "@/lib/rides";
 import BikePopups from "./BikePopups";
 import DiesUndDas from "./DiesUndDas";
 import FaqSlideshow from "./FaqSlideshow";
 import FlyerImage from "./FlyerImage";
+import LiveMap from "./LiveMap";
 import RideCard from "./RideCard";
 import RuleSlideshow from "./RuleSlideshow";
 import SiteChrome from "./SiteChrome";
@@ -23,6 +25,8 @@ export default async function Home() {
   // Without an entry in Directus, fall back to the usual date: the last Friday of the month.
   const date = nextRide ? formatDate(nextRide.timestamp) : formatDate(nextLastFriday());
   const where = nextRide?.meetingPoint ?? DEFAULT_MEETING_POINT;
+  // Today's ride stays the "next ride" all day, so this is ride day while the Mass is rolling.
+  const liveWindow = liveMapWindow(nextRide ? bernDay(nextRide.timestamp) : nextLastFriday());
 
   const nextRideEvent = rideEventJsonLd({
     name: `Critical Mass Bern – ${date}`,
@@ -45,6 +49,7 @@ export default async function Home() {
             {date}
           </h1>
           <p className={styles.nextWhere}>{where}</p>
+          <LiveMap start={liveWindow.start} end={liveWindow.end} />
           {nextRide?.flyerId && (
             <div className={styles.nextFlyer}>
               <FlyerImage

@@ -1,0 +1,78 @@
+.liveMap {
+  width: min(100%, 720px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  pointer-events: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #e5322d;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.frame {
+  /* Height of Critical Maps' header bar (92px at this width, less on narrow screens). */
+  --header: 92px;
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 70vh;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #ddd;
+}
+
+.frame iframe {
+  position: absolute;
+  top: calc(-1 * var(--header));
+  left: 0;
+  width: 100%;
+  height: calc(100% + var(--header));
+  border: 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  background: #121212;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* On small screens the embedded map is too cramped to use: just offer the button. */
+@media (max-width: 700px) {
+  .frame {
+    display: none;
+  }
+}
