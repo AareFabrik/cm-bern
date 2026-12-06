@@ -16,7 +16,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # NEXT_PUBLIC_* values are inlined into the bundle at build time
 ARG NEXT_PUBLIC_BE_URL
+ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_BE_URL=$NEXT_PUBLIC_BE_URL \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 

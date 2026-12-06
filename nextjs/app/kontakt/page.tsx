@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { OPEN_GRAPH_DEFAULTS } from "@/lib/site";
 import Link from "next/link";
 import SiteChrome from "../SiteChrome";
 import pageStyles from "../rides/[id]/ride.module.css";
 import ContactForm from "./ContactForm";
 import styles from "./kontakt.module.css";
 
-export const metadata: Metadata = { title: "Kontakt – Critical Mass Bern" };
+export const metadata: Metadata = {
+  title: "Kontakt",
+  description: "Fragen, Ideen oder Bilder? Schreib der Critical Mass Bern über das Kontaktformular.",
+  alternates: { canonical: "/kontakt" },
+  openGraph: { ...OPEN_GRAPH_DEFAULTS, url: "/kontakt" },
+};
 
 export default function KontaktPage() {
   return (

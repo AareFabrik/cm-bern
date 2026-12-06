@@ -36,6 +36,7 @@ jobs:
       - run: pnpm build
         env:
           NEXT_PUBLIC_BE_URL: ${{ vars.NEXT_PUBLIC_BE_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
 
   image:
     name: Build & push image
@@ -63,6 +64,7 @@ jobs:
           push: true
           build-args: |
             NEXT_PUBLIC_BE_URL=${{ vars.NEXT_PUBLIC_BE_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
           platforms: linux/amd64
           tags: |
             ${{ steps.name.outputs.repo }}:${{ github.sha }}

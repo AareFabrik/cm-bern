@@ -95,6 +95,7 @@ Add these as **repository variables** (Settings → Secrets and variables → Ac
 | Variable             | Value                                                                 |
 | -------------------- | --------------------------------------------------------------------- |
 | `NEXT_PUBLIC_BE_URL` | public Directus URL, e.g. `https://cms.example.ch`. It is baked into the build, so changing it needs a new build |
+| `NEXT_PUBLIC_SITE_URL` | optional, defaults to `https://www.cm-bern.ch`. Public website URL used for canonical links, the sitemap, robots.txt and link previews. Also baked into the build |
 | `DEPLOY_PATH`        | optional, defaults to `/srv/cm-bern`                                  |
 
 `DIRECTUS_API_KEY` is a runtime secret. It lives only in the server's `.env` and never in GitHub.

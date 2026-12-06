@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { OPEN_GRAPH_DEFAULTS, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/site";
 import SiteFooter from "./SiteFooter";
 
 // Geometric grotesque with a few quirky details; bold weights pair with the sticker logo.
@@ -11,9 +12,25 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Critical Mass Bern Fanpage",
-  description:
-    "Die Critical Mass Bern findet jeden letzten Freitag im Monat statt. Treffpunkt 18:45 am Helvetiaplatz. Gemeinsam fahren wir mit dem Velo durch die Stadt. Dies ist eine Fansite für die CM in Bern.",
+  metadataBase: SITE_URL,
+  title: {
+    default: `${SITE_NAME} – jeden letzten Freitag im Monat mit dem Velo durch Bern`,
+    template: `%s – ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  category: "Velo",
+  alternates: { canonical: "/" },
+  openGraph: {
+    ...OPEN_GRAPH_DEFAULTS,
+    url: "/",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
+  // Without title/description here, X falls back to each page's Open Graph tags.
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, "max-image-preview": "large" },
 };
 
 export default function RootLayout({

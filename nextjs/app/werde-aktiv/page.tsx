@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OPEN_GRAPH_DEFAULTS } from "@/lib/site";
 import Link from "next/link";
 import { BIKE_COLORS } from "../palette";
 import SiteChrome from "../SiteChrome";
@@ -11,9 +12,11 @@ import WerdeKreativ from "./WerdeKreativ";
 import styles from "./aktiv.module.css";
 
 export const metadata: Metadata = {
-  title: "Werde Aktiv – Critical Mass Bern",
+  title: "Werde Aktiv",
   description:
     "Flyern, Wagen bauen und verrückte Ideen: So gestaltest du die Critical Mass Bern mit.",
+  alternates: { canonical: "/werde-aktiv" },
+  openGraph: { ...OPEN_GRAPH_DEFAULTS, url: "/werde-aktiv" },
 };
 
 const guides: Guide[] = [

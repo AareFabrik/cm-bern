@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OPEN_GRAPH_DEFAULTS } from "@/lib/site";
 import Link from "next/link";
 import { getPastRides } from "@/lib/rides";
 import RideCard from "../RideCard";
@@ -9,8 +10,10 @@ import styles from "./[id]/ride.module.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Alle Rides – Critical Mass Bern",
-  description: "Bilder und Routen der vergangenen Velofahrten.",
+  title: "Alle Rides",
+  description: "Bilder, Videos und Routen aller vergangenen Critical-Mass-Velofahrten in Bern.",
+  alternates: { canonical: "/rides" },
+  openGraph: { ...OPEN_GRAPH_DEFAULTS, url: "/rides" },
 };
 
 export default async function RidesPage() {

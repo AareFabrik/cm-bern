@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site";
+import { jsonLdScript, rideEventJsonLd, usualMeetingTime, websiteJsonLd } from "@/lib/structuredData";
 import { DEFAULT_MEETING_POINT, getNextRide, getPastRides, nextLastFriday } from "@/lib/rides";
 import BikePopups from "./BikePopups";
 import DiesUndDas from "./DiesUndDas";
@@ -22,8 +24,18 @@ export default async function Home() {
   const date = nextRide ? formatDate(nextRide.timestamp) : formatDate(nextLastFriday());
   const where = nextRide?.meetingPoint ?? DEFAULT_MEETING_POINT;
 
+  const nextRideEvent = rideEventJsonLd({
+    name: `Critical Mass Bern – ${date}`,
+    description: `Gemeinsame Velofahrt durch Bern. ${where}. Alle sind eingeladen, bring dein Velo mit!`,
+    start: nextRide ? nextRide.timestamp : usualMeetingTime(nextLastFriday()),
+    url: nextRide ? absoluteUrl(`/rides/${nextRide.id}`) : absoluteUrl("/"),
+    image: nextRide?.flyerId ? absoluteUrl(`/rides/${nextRide.id}/flyer?w=1600`) : absoluteUrl("/opengraph-image"),
+    location: where,
+  });
+
   return (
     <div className={styles.page}>
+      <script {...jsonLdScript([websiteJsonLd(), nextRideEvent])} />
       <BikePopups />
 
       <main className={styles.main}>

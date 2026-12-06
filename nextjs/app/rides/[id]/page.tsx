@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import HandIcon from "@/app/HandIcon";
 import { formatDate, formatMonth, formatTime, WEATHER_LABELS } from "@/lib/format";
 import { getRide } from "@/lib/rides";
+import { OPEN_GRAPH_DEFAULTS } from "@/lib/site";
 import { isRideOpenForUploads } from "@/lib/uploads";
 import FlyerImage from "../../FlyerImage";
 import RideMedia from "./RideMedia";
@@ -22,7 +23,33 @@ async function loadRide(params: Promise<{ id: string }>) {
 
 export async function generateMetadata({ params }: PageProps<"/rides/[id]">): Promise<Metadata> {
   const ride = await loadRide(params);
-  return { title: ride ? `Critical Mass ${formatMonth(ride.timestamp)} – Bern` : "Ride nicht gefunden" };
+  if (!ride) return { title: "Ride nicht gefunden", robots: { index: false } };
+
+  const month = formatMonth(ride.timestamp);
+  const title = `Critical Mass Bern ${month}`;
+  const description = rideDescription(ride);
+  const path = `/rides/${ride.id}`;
+  const images = ride.flyerId
+    ? [{ url: `${path}/flyer?w=1600`, alt: `Flyer der Critical Mass ${month}` }]
+    : OPEN_GRAPH_DEFAULTS.images;
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: { ...OPEN_GRAPH_DEFAULTS, type: "article", url: path, title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+/** One or two sentences about a ride for search results and link previews. */
+function rideDescription(ride: { timestamp: string; participants: number | null; text: string | null }): string {
+  const facts = [`Critical Mass Bern vom ${formatDate(ride.timestamp)}`];
+  if (ride.participants) facts.push(`mit ${ride.participants.toLocaleString("de-CH")} Teilnehmenden`);
+  const intro = `${facts.join(" ")}: Bilder, Videos und Route der Velofahrt.`;
+  if (!ride.text) return intro;
+  const text = ride.text.replace(/\s+/g, " ").trim();
+  return `${intro} ${text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text}`;
 }
 
 export default async function RidePage({ params, searchParams }: PageProps<"/rides/[id]">) {
