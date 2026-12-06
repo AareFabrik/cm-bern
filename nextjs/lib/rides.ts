@@ -26,6 +26,8 @@ export type RideMedia = {
   title: string | null;
   width: number | null;
   height: number | null;
+  /** Uploaded by a visitor and approved in Directus (collection `ride_submissions`). */
+  submitted: boolean;
 };
 
 export type RideWithRoute = Ride & {
@@ -65,7 +67,7 @@ const MEDIA_FIELDS = [
   "files.directus_files_id.height",
 ];
 
-type DirectusFile = {
+export type DirectusFile = {
   id: string;
   type: string | null;
   title?: string | null;
@@ -85,9 +87,14 @@ type DirectusRide = {
   tracks?: { type: string; coordinates: unknown } | null;
 };
 
-function authHeaders(): HeadersInit {
+export function authHeaders(): HeadersInit {
   const key = process.env.DIRECTUS_API_KEY;
   return key ? { Authorization: `Bearer ${key}` } : {};
+}
+
+/** Full Directus URL for an API path, e.g. "/files". */
+export function directusEndpoint(path: string): string {
+  return `${DIRECTUS_URL}${path}`;
 }
 
 /** Fetches from Directus with the API key. Falls back to a public request if the key is rejected. */
@@ -132,6 +139,30 @@ async function queryRides(params: Record<string, string>): Promise<DirectusRide[
   }
 }
 
+/** Approved visitor uploads of a ride, oldest first. Empty on any error. */
+async function getApprovedSubmissions(rideId: number, withDetails: boolean): Promise<RideMedia[]> {
+  const fields = ["file.id", "file.type", ...(withDetails ? ["file.title", "file.width", "file.height"] : [])];
+  const query = new URLSearchParams({
+    "filter[ride][_eq]": String(rideId),
+    "filter[status][_eq]": "approved",
+    sort: "date_created",
+    limit: "-1",
+    fields: fields.join(","),
+  });
+  try {
+    const response = await directusFetch(`/items/ride_submissions?${query}`);
+    if (!response.ok) {
+      console.error(`Directus submissions request failed: ${response.status}`);
+      return [];
+    }
+    const json = (await response.json()) as { data: { file: DirectusFile | null }[] };
+    return toSubmissionMedia(json.data);
+  } catch (error) {
+    console.error("Directus submissions request failed:", error);
+    return [];
+  }
+}
+
 function toWeather(value: string | null): Weather | null {
   return value !== null && WEATHERS.includes(value) ? (value as Weather) : null;
 }
@@ -155,21 +186,30 @@ function toMediaKind(type: string | null): RideMedia["kind"] | null {
   return null;
 }
 
+function fileToMedia(file: DirectusFile | null | undefined, submitted: boolean): RideMedia[] {
+  const kind = toMediaKind(file?.type ?? null);
+  if (!file || !kind) return [];
+  return [
+    {
+      id: file.id,
+      kind,
+      type: file.type!,
+      // Visitor uploads get a generic title in Directus; the gallery writes its own alt text.
+      title: submitted ? null : file.title?.trim() || null,
+      width: file.width ?? null,
+      height: file.height ?? null,
+      submitted,
+    },
+  ];
+}
+
 function toMedia(files: DirectusRide["files"]): RideMedia[] {
-  return (files ?? []).flatMap(({ directus_files_id: file }) => {
-    const kind = toMediaKind(file?.type ?? null);
-    if (!file || !kind) return [];
-    return [
-      {
-        id: file.id,
-        kind,
-        type: file.type!,
-        title: file.title?.trim() || null,
-        width: file.width ?? null,
-        height: file.height ?? null,
-      },
-    ];
-  });
+  return (files ?? []).flatMap(({ directus_files_id: file }) => fileToMedia(file, false));
+}
+
+/** Gallery media of approved visitor uploads. */
+export function toSubmissionMedia(rows: { file: DirectusFile | null }[]): RideMedia[] {
+  return rows.flatMap(({ file }) => fileToMedia(file, true));
 }
 
 function firstImageId(files: DirectusRide["files"]): string | null {
@@ -214,27 +254,42 @@ export async function getPastRides(limit?: number): Promise<Ride[]> {
 
 /** A single published ride with its route, or null if it doesn't exist or isn't published. */
 export async function getRide(id: number): Promise<RideWithRoute | null> {
-  const [ride] = await queryRides({
-    "filter[id][_eq]": String(id),
-    limit: "1",
-    fields: [...RIDE_FIELDS, ...MEDIA_FIELDS, "tracks"].join(","),
-  });
-  return ride ? { ...toRide(ride), route: toRoute(ride.tracks), media: toMedia(ride.files) } : null;
+  const [[ride], submissions] = await Promise.all([
+    queryRides({
+      "filter[id][_eq]": String(id),
+      limit: "1",
+      fields: [...RIDE_FIELDS, ...MEDIA_FIELDS, "tracks"].join(","),
+    }),
+    getApprovedSubmissions(id, true),
+  ]);
+  return ride
+    ? { ...toRide(ride), route: toRoute(ride.tracks), media: [...toMedia(ride.files), ...submissions] }
+    : null;
 }
 
-/** The images and videos of a published ride (without titles and sizes). */
+/** The images and videos of a published ride, including approved uploads (without titles and sizes). */
 async function getRideFiles(rideId: number): Promise<RideMedia[]> {
-  const [ride] = await queryRides({
-    "filter[id][_eq]": String(rideId),
-    limit: "1",
-    fields: "files.directus_files_id.id,files.directus_files_id.type",
-  });
-  return toMedia(ride?.files);
+  const [[ride], submissions] = await Promise.all([
+    queryRides({
+      "filter[id][_eq]": String(rideId),
+      limit: "1",
+      fields: "files.directus_files_id.id,files.directus_files_id.type",
+    }),
+    getApprovedSubmissions(rideId, false),
+  ]);
+  // Uploads only count for rides that are published.
+  return ride ? [...toMedia(ride.files), ...submissions] : [];
 }
 
-/** The flyer file id of a published ride, or null. */
+/** The flyer file id of a published ride, or null. Only the ride's own images count, not visitor uploads. */
 export async function getFlyerId(rideId: number): Promise<string | null> {
-  return (await getRideFiles(rideId)).find((media) => media.kind === "image")?.id ?? null;
+  return (await getRideFiles(rideId)).find((media) => media.kind === "image" && !media.submitted)?.id ?? null;
+}
+
+/** Start time of a published ride, or null if it doesn't exist or isn't published. */
+export async function getRideTimestamp(rideId: number): Promise<string | null> {
+  const [ride] = await queryRides({ "filter[id][_eq]": String(rideId), limit: "1", fields: "id,timestamp" });
+  return ride?.timestamp ?? null;
 }
 
 /** A file of a published ride, or null if it doesn't belong to one. */
