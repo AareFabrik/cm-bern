@@ -143,7 +143,11 @@ export default function RideGallery({ rideId, media, label, onUpload }: Props) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={styles.thumbMedia} src={mediaUrl(rideId, file, 320)} alt="" loading="lazy" />
                 )}
-                {file.submitted && <span className={`${styles.badge} ${styles.thumbBadge}`} aria-hidden="true">Eingesendet</span>}
+                {file.submitted && file.credit && (
+                  <span className={`${styles.badge} ${styles.thumbBadge}`} aria-hidden="true">
+                    by: {file.credit}
+                  </span>
+                )}
               </button>
             </li>
           ))}
