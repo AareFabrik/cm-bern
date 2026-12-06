@@ -1,0 +1,128 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { ALLOWED_UPLOAD_TYPES, isMediaType, MAX_UPLOAD_BYTES, UPLOAD_MESSAGES } from "@/lib/uploads";
+import { resizeImage, uploadFile } from "./uploadClient";
+import styles from "./RideUploadForm.module.css";
+
+type Item = {
+  key: string;
+  name: string;
+  state: "waiting" | "uploading" | "done" | "error";
+  progress: number;
+  message?: string;
+};
+
+const STATE_LABELS: Record<Item["state"], string> = {
+  waiting: "Wartet",
+  uploading: "Wird hochgeladen…",
+  done: "Hochgeladen",
+  error: "Fehler",
+};
+
+/** Lets visitors send their own images and videos of a ride for review. */
+export default function RideUploadForm({ rideId }: { rideId: number }) {
+  const [items, setItems] = useState<Item[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const update = (key: string, patch: Partial<Item>) =>
+    setItems((list) => list.map((item) => (item.key === key ? { ...item, ...patch } : item)));
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+    if (files.length === 0) return setError("Bitte wähle mindestens eine Datei aus.");
+    if (form.get("consent") !== "on") return setError(UPLOAD_MESSAGES.consent);
+
+    setError(null);
+    setBusy(true);
+    const honeypot = String(form.get("website") ?? "");
+    const batch = Date.now();
+    const queue = files.map((file, i) => ({ key: `${batch}-${i}`, file }));
+    setItems(queue.map(({ key, file }) => ({ key, name: file.name, state: "waiting", progress: 0 })));
+
+    // One after another, so a slow connection isn't split across several large videos.
+    for (const { key, file } of queue) {
+      if (!isMediaType(file.type)) {
+        update(key, { state: "error", message: UPLOAD_MESSAGES.type });
+        continue;
+      }
+      update(key, { state: "uploading" });
+      const prepared = file.type.startsWith("image/") ? await resizeImage(file) : file;
+      if (prepared.size > MAX_UPLOAD_BYTES) {
+        update(key, { state: "error", message: UPLOAD_MESSAGES.tooLarge });
+        continue;
+      }
+      const message = await uploadFile(rideId, prepared, honeypot, (progress) => update(key, { progress }));
+      update(key, message ? { state: "error", message } : { state: "done", progress: 1 });
+    }
+
+    setBusy(false);
+    formRef.current?.reset();
+  }
+
+  const anyDone = items.some((item) => item.state === "done");
+
+  return (
+    <div className={styles.wrapper}>
+      <p className={styles.intro}>
+        Warst du dabei? Schick uns deine Bilder und Videos. Nach einer kurzen Prüfung erscheinen sie hier in der
+        Galerie.
+      </p>
+
+      <form ref={formRef} className={styles.form} onSubmit={onSubmit}>
+        <label className={styles.field}>
+          <span>Bilder und Videos (max. 200 MB pro Datei)</span>
+          <input type="file" name="files" accept={ALLOWED_UPLOAD_TYPES.join(",")} multiple disabled={busy} />
+        </label>
+
+        <label className={styles.consent}>
+          <input type="checkbox" name="consent" required disabled={busy} />
+          <span>
+            Ich habe diese Bilder und Videos selbst aufgenommen, und die erkennbaren Personen sind mit der
+            Veröffentlichung einverstanden.
+          </span>
+        </label>
+
+        {/* Spam trap: hidden from people, often filled in by bots. */}
+        <div className={styles.trap} aria-hidden>
+          <label>
+            Website
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className={styles.submit} disabled={busy}>
+          {busy ? "Wird hochgeladen…" : "Hochladen"}
+        </button>
+      </form>
+
+      {items.length > 0 && (
+        <ul className={styles.list} aria-live="polite">
+          {items.map((item) => (
+            <li key={item.key} className={styles.item} data-state={item.state}>
+              <span className={styles.name}>{item.name}</span>
+              <progress max={1} value={item.progress} aria-label={`Fortschritt ${item.name}`} />
+              <span className={styles.state}>{item.message ?? STATE_LABELS[item.state]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {anyDone && !busy && (
+        <p className={styles.thanks} role="status">
+          Danke! Deine Bilder werden nach einer kurzen Prüfung angezeigt.
+        </p>
+      )}
+    </div>
+  );
+}
