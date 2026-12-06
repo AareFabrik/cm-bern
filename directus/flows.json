@@ -15,6 +15,26 @@
       "operation": "fca8fdd0-17d2-40b1-879d-83c3d0b4b565"
     },
     {
+      "id": "31968dbd-ea92-4908-a337-5cb48bbd699a",
+      "name": "Neue Einsendung",
+      "icon": "add_photo_alternate",
+      "color": null,
+      "description": "Mail an das Team bei neuen Uploads von der Website",
+      "status": "active",
+      "trigger": "event",
+      "accountability": "all",
+      "options": {
+        "type": "action",
+        "scope": [
+          "items.create"
+        ],
+        "collections": [
+          "ride_submissions"
+        ]
+      },
+      "operation": "36ac0797-1676-4c4d-a6f3-0bed0d6e0fa0"
+    },
+    {
       "id": "e9c13013-d597-4834-898e-46fabedd905c",
       "name": "convert_raw_tracks",
       "icon": "bolt",
@@ -151,6 +171,25 @@
       "resolve": "9dacb8c0-b78e-4bac-afac-0293cca33268",
       "reject": null,
       "flow": "0d49d2f9-36a3-4c63-a021-499e04481183"
+    },
+    {
+      "id": "36ac0797-1676-4c4d-a6f3-0bed0d6e0fa0",
+      "name": "Mail an das Team",
+      "key": "notify_admins",
+      "type": "mail",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "to": [
+          "{{$env.UPLOAD_NOTIFY_EMAIL}}"
+        ],
+        "subject": "Neue Einsendung auf der Website",
+        "type": "markdown",
+        "body": "Jemand hat ein Bild oder Video zu einer Critical Mass hochgeladen.\n\nBitte prüfen und auf «Freigegeben» oder «Abgelehnt» setzen:\n{{$env.PUBLIC_URL}}/admin/content/ride_submissions/{{$trigger.key}}"
+      },
+      "resolve": null,
+      "reject": null,
+      "flow": "31968dbd-ea92-4908-a337-5cb48bbd699a"
     },
     {
       "id": "01808f4e-901f-4a57-a2e7-97b1514bbc89",
