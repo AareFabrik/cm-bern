@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
     "api": "node ./bin/generateApi.mjs",
     "icons": "node ./bin/fetchBikeIcons.mjs && node ./bin/drawHandIcons.mjs"
   },
@@ -26,6 +27,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "swagger-typescript-api": "^13.6.10",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "3.2.4"
   }
 }
