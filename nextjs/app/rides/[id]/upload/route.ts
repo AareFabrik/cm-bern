@@ -2,7 +2,7 @@ import { createSubmission, deleteFiles, sanitizeFileName, uploadToDirectus } fro
 import { formatMonth } from "@/lib/format";
 import { clientKey, createRateLimiter } from "@/lib/rateLimit";
 import { getRideTimestamp } from "@/lib/rides";
-import { checkUploadRequest, isMediaType, sanitizeCredit, UPLOAD_MESSAGES } from "@/lib/uploads";
+import { checkUploadRequest, decodeHeaderValue, isMediaType, sanitizeCredit, UPLOAD_MESSAGES } from "@/lib/uploads";
 
 // Visitor uploads of ride images and videos. The request body is the raw file (Content-Type =
 // its MIME type, X-Filename = URI-encoded name, optional X-Credit = URI-encoded uploader name); it is streamed into a multipart body to Directus and recorded as a pending `ride_submissions` item for an admin to approve.
@@ -84,7 +84,7 @@ export async function POST(request: Request, ctx: RouteContext<"/rides/[id]/uplo
     return reply(files.length === 1 ? 415 : 500, files.length === 1 ? UPLOAD_MESSAGES.type : UPLOAD_MESSAGES.failed);
   }
   try {
-    const credit = sanitizeCredit(request.headers.get("x-credit"));
+    const credit = sanitizeCredit(decodeHeaderValue(request.headers.get("x-credit")));
     await createSubmission(rideId, file.id, credit);
   } catch (error) {
     console.error("Recording upload failed:", error);

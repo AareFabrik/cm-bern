@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkUploadRequest,
+  decodeHeaderValue,
   isMediaType,
   isRideOpenForUploads,
   MAX_CREDIT_LENGTH,
@@ -73,17 +74,27 @@ describe("sanitizeCredit", () => {
   it("trims and collapses whitespace", () => {
     expect(sanitizeCredit("  Anna  Muster ")).toBe("Anna Muster");
   });
-  it("decodes URI-encoded input", () => {
-    expect(sanitizeCredit(encodeURIComponent("Zoë Müller"))).toBe("Zoë Müller");
+  it("does not decode, so it is idempotent", () => {
+    expect(sanitizeCredit("A%20B")).toBe("A%20B");
+    expect(sanitizeCredit(sanitizeCredit("100% Anna"))).toBe("100% Anna");
   });
-  it("keeps malformed encoding literally", () => {
-    expect(sanitizeCredit("%E0%A4%A")).toBe("%E0%A4%A");
-  });
-  it("removes control and format characters", () => {
-    expect(sanitizeCredit("An\r\nna\tMu\u202Edster")).toBe("AnnaMudster");
+  it("turns whitespace controls into spaces and removes other control and format characters", () => {
+    expect(sanitizeCredit("An\r\nna\tMu\u202Edster\u2028X\u0085Y\u0001Z")).toBe("An na Mudster X YZ");
   });
   it("cuts to the maximum length by code point", () => {
     expect(sanitizeCredit("x".repeat(100))).toHaveLength(MAX_CREDIT_LENGTH);
     expect(Array.from(sanitizeCredit("😀".repeat(100))!)).toHaveLength(MAX_CREDIT_LENGTH);
+  });
+});
+
+describe("decodeHeaderValue", () => {
+  it("decodes URI-encoded input", () => {
+    expect(decodeHeaderValue(encodeURIComponent("Zoë Müller"))).toBe("Zoë Müller");
+  });
+  it("keeps malformed encoding literally", () => {
+    expect(decodeHeaderValue("%E0%A4%A")).toBe("%E0%A4%A");
+  });
+  it("treats missing input as empty", () => {
+    expect(decodeHeaderValue(null)).toBe("");
   });
 });

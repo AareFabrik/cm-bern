@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { ALLOWED_UPLOAD_TYPES, isMediaType, MAX_CREDIT_LENGTH, MAX_UPLOAD_BYTES, sanitizeCredit, UPLOAD_MESSAGES } from "@/lib/uploads";
 import { effectiveType, isHeic, resizeImage, uploadFile } from "./uploadClient";
 import styles from "./RideUploadForm.module.css";
@@ -28,6 +28,7 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const creditHintId = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
   const update = (key: string, patch: Partial<Item>) =>
@@ -88,13 +89,22 @@ export default function RideUploadForm({ rideId }: { rideId: number }) {
           <input type="file" name="files" accept={ACCEPT} multiple disabled={busy} />
         </label>
 
-        <label className={styles.field}>
-          <span>Dein Name (optional)</span>
-          <input type="text" name="credit" maxLength={MAX_CREDIT_LENGTH} autoComplete="name" disabled={busy} />
-          <small className={styles.hint}>
+        <div className={styles.field}>
+          <label className={styles.fieldLabel}>
+            <span>Dein Name (optional)</span>
+            <input
+              type="text"
+              name="credit"
+              maxLength={MAX_CREDIT_LENGTH}
+              autoComplete="name"
+              aria-describedby={creditHintId}
+              disabled={busy}
+            />
+          </label>
+          <small id={creditHintId} className={styles.hint}>
             Wird bei deinen Bildern und Videos als «Hochgeladen von: Name» angezeigt, sobald sie freigegeben sind.
           </small>
-        </label>
+        </div>
 
         <label className={styles.consent}>
           <input type="checkbox" name="consent" required disabled={busy} />

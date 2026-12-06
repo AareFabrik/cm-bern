@@ -6,19 +6,25 @@ export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 export const MAX_CREDIT_LENGTH = 80;
 
 /**
- * Cleans the optional uploader name: decodes it if URI-encoded, drops control and format characters
- * (CR/LF, bidi overrides, ...), collapses whitespace and cuts it to MAX_CREDIT_LENGTH. Null if nothing is left.
+ * Cleans the optional uploader name: whitespace-like control characters become spaces, other control and
+ * format characters (bidi overrides, ...) are removed, whitespace is collapsed and the text cut to
+ * MAX_CREDIT_LENGTH. Null if nothing is left. Does not decode anything, so applying it twice changes nothing.
  */
 export function sanitizeCredit(raw: string | null | undefined): string | null {
-  let text = raw ?? "";
-  try {
-    text = decodeURIComponent(text);
-  } catch {
-    // Malformed encoding: use the text as sent.
-  }
-  text = text.replace(/[\p{Cc}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim();
+  let text = (raw ?? "").replace(/[\t\n\v\f\r\u0085\u2028\u2029]/g, " ").replace(/[\p{Cc}\p{Cf}]/gu, "");
+  text = text.replace(/\s+/g, " ").trim();
   text = Array.from(text).slice(0, MAX_CREDIT_LENGTH).join("").trim();
   return text || null;
+}
+
+/** Decodes a URI-encoded header value; malformed encoding is used as sent. */
+export function decodeHeaderValue(raw: string | null | undefined): string {
+  const text = raw ?? "";
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
 }
 
 /** Slack on top of the file size limit. */

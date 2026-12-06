@@ -144,10 +144,10 @@ export default function RideGallery({ rideId, media, label }: Props) {
             // eslint-disable-next-line @next/next/no-img-element
             <img key={current.id} className={styles.lightboxMedia} src={mediaUrl(rideId, current, 1920)} alt={altText(current, index, label)} />
           )}
+          {lightboxOpen && current.submitted && current.credit && (
+            <p className={`${styles.credit} ${styles.lightboxCredit}`}>Hochgeladen von: {current.credit}</p>
+          )}
         </div>
-        {current.submitted && current.credit && (
-          <p className={`${styles.credit} ${styles.lightboxCredit}`}>Hochgeladen von: {current.credit}</p>
-        )}
         <button type="button" className={styles.close} onClick={closeLightbox} aria-label="Schliessen">
           ✕
         </button>

@@ -27,6 +27,12 @@
   font-weight: 600;
 }
 
+.fieldLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
 .field input {
   width: 100%;
   min-width: 0;
