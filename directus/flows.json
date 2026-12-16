@@ -55,6 +55,26 @@
       "operation": "b7a0d9c4-62e5-4d0b-8f35-1e9b7c4d5a02"
     },
     {
+      "id": "a3e1c5b8-9d24-4c76-8b1f-6f0e2d7a4c13",
+      "name": "Posterbestellung bestätigen",
+      "icon": "mark_email_read",
+      "color": null,
+      "description": "Bestätigung per Mail an die Person, die auf der Website Poster bestellt hat",
+      "status": "active",
+      "trigger": "event",
+      "accountability": "all",
+      "options": {
+        "type": "action",
+        "scope": [
+          "items.create"
+        ],
+        "collections": [
+          "poster_orders"
+        ]
+      },
+      "operation": "c2f4b6d8-1a3e-4f57-9c80-7b5d3e1f9a24"
+    },
+    {
       "id": "e9c13013-d597-4834-898e-46fabedd905c",
       "name": "convert_raw_tracks",
       "icon": "bolt",
@@ -229,6 +249,25 @@
       "resolve": null,
       "reject": null,
       "flow": "5d0c1f7e-3b0a-4f0e-9a53-8c1c6f0a2b71"
+    },
+    {
+      "id": "c2f4b6d8-1a3e-4f57-9c80-7b5d3e1f9a24",
+      "name": "Mail an Besteller*in",
+      "key": "confirm_customer",
+      "type": "mail",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "to": [
+          "{{$trigger.payload.email}}"
+        ],
+        "subject": "Danke für deine Posterbestellung",
+        "type": "markdown",
+        "body": "Hallo!\n\nDanke für deine Posterbestellung ({{$trigger.payload.quantity}} Stück).\n\nWir liefern die Poster rund um Neujahr mit dem Velo in Bern aus. Wohnst du weiter weg? Dann melden wir uns bei dir.\n\nHast du eine Frage, oder hast du gar nichts bestellt? Schreib uns über das Kontaktformular: https://www.cm-bern.ch/kontakt\n\nBis bald auf der Strasse!\n\nCritical Mass Bern"
+      },
+      "resolve": null,
+      "reject": null,
+      "flow": "a3e1c5b8-9d24-4c76-8b1f-6f0e2d7a4c13"
     },
     {
       "id": "01808f4e-901f-4a57-a2e7-97b1514bbc89",

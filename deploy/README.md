@@ -126,6 +126,9 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
   until it is set, every order fails with a 403 and the visitor sees an error. The collection only exists after the
   deploy, so set the policy right after it. Mails go to `UPLOAD_NOTIFY_EMAIL`, like those for visitor uploads.
   Set `status` to "Geliefert" after a delivery.
+  The flow "Posterbestellung bestätigen" mails a confirmation to the customer. Its text mentions delivery around New Year,
+  so update it in `directus/flows.json` when that no longer fits. Don't put the name, address or note into that mail:
+  anyone can enter someone else's address in the form, and free text would let them send spam in our name.
 - **Directus flows:** flows and their operations live in [`directus/flows.json`](../directus/flows.json).
   Each deploy replaces all flows on prod with that file and restarts Directus.
   After changing flows in the local admin, run `./directus/export-flows.sh` and commit `flows.json`.
