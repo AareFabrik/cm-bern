@@ -9,7 +9,7 @@ export default function PosterTeaser() {
       <Image src="/poster/poster-2027.webp" alt="" width={1000} height={1408} className={styles.image} unoptimized />
       <span className={styles.text}>
         <strong className={styles.title}>Das Poster für 2027</strong>
-        <span>Alle Daten des Jahres für deine Wand. Gratis zu dir nach Hause.</span>
+        <span>Neu und frisch aus der Presse! Gratis per Velo direkt zu dir nach Hause.</span>
         <span className={styles.more}>Poster bestellen →</span>
       </span>
     </Link>
