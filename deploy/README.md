@@ -121,6 +121,11 @@ The workflow logs into GHCR on the server with the run's short-lived `GITHUB_TOK
   Roles, policies, permissions and content are not part of the snapshot. Set those up in prod by hand.
   The policy of the user behind `DIRECTUS_API_KEY` needs **create** on `contact_messages` (no read needed),
   otherwise the contact form on `/kontakt` fails with a 403.
+- **Poster orders (`poster_orders`):** orders from `/poster`. The collection and the "Neue Posterbestellung" mail flow
+  come with the deploy. The policy of the `DIRECTUS_API_KEY` user needs **create** on `poster_orders` (no read needed);
+  until it is set, every order fails with a 403 and the visitor sees an error. The collection only exists after the
+  deploy, so set the policy right after it. Mails go to `UPLOAD_NOTIFY_EMAIL`, like those for visitor uploads.
+  Set `status` to "Geliefert" after a delivery.
 - **Directus flows:** flows and their operations live in [`directus/flows.json`](../directus/flows.json).
   Each deploy replaces all flows on prod with that file and restarts Directus.
   After changing flows in the local admin, run `./directus/export-flows.sh` and commit `flows.json`.

@@ -1,6 +1,6 @@
 import { createSubmission, deleteFiles, sanitizeFileName, uploadToDirectus } from "@/lib/directusUpload";
 import { formatMonth } from "@/lib/format";
-import { clientKey, createRateLimiter } from "@/lib/rateLimit";
+import { clientIp, createRateLimiter } from "@/lib/rateLimit";
 import { getRideTimestamp } from "@/lib/rides";
 import { checkUploadRequest, decodeHeaderValue, isMediaType, sanitizeCredit, UPLOAD_MESSAGES } from "@/lib/uploads";
 
@@ -35,13 +35,6 @@ function reply(status: number, message?: string) {
   return Response.json(message ? { ok: false, message } : { ok: true }, { status });
 }
 
-/** nginx sets X-Real-IP; X-Forwarded-For is the fallback for other proxies. */
-function clientIp(request: Request): string {
-  return clientKey(
-    request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown",
-  );
-}
-
 export async function POST(request: Request, ctx: RouteContext<"/rides/[id]/upload">) {
   const { id } = await ctx.params;
   const rideId = Number(id);
@@ -60,7 +53,7 @@ export async function POST(request: Request, ctx: RouteContext<"/rides/[id]/uplo
   const contentType = request.headers.get("content-type") ?? "";
   if (!request.body) return reply(400, UPLOAD_MESSAGES.failed);
   if (!isMediaType(contentType)) return reply(415, UPLOAD_MESSAGES.type);
-  if (!allowUpload(clientIp(request), Number(request.headers.get("content-length")))) return reply(429, UPLOAD_MESSAGES.rateLimit);
+  if (!allowUpload(clientIp(request.headers), Number(request.headers.get("content-length")))) return reply(429, UPLOAD_MESSAGES.rateLimit);
 
   let files;
   try {

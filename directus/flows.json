@@ -35,6 +35,26 @@
       "operation": "36ac0797-1676-4c4d-a6f3-0bed0d6e0fa0"
     },
     {
+      "id": "5d0c1f7e-3b0a-4f0e-9a53-8c1c6f0a2b71",
+      "name": "Neue Posterbestellung",
+      "icon": "local_shipping",
+      "color": null,
+      "description": "Mail an das Team bei neuen Posterbestellungen von der Website",
+      "status": "active",
+      "trigger": "event",
+      "accountability": "all",
+      "options": {
+        "type": "action",
+        "scope": [
+          "items.create"
+        ],
+        "collections": [
+          "poster_orders"
+        ]
+      },
+      "operation": "b7a0d9c4-62e5-4d0b-8f35-1e9b7c4d5a02"
+    },
+    {
       "id": "e9c13013-d597-4834-898e-46fabedd905c",
       "name": "convert_raw_tracks",
       "icon": "bolt",
@@ -190,6 +210,25 @@
       "resolve": null,
       "reject": null,
       "flow": "31968dbd-ea92-4908-a337-5cb48bbd699a"
+    },
+    {
+      "id": "b7a0d9c4-62e5-4d0b-8f35-1e9b7c4d5a02",
+      "name": "Mail an das Team",
+      "key": "notify_admins",
+      "type": "mail",
+      "position_x": 19,
+      "position_y": 1,
+      "options": {
+        "to": [
+          "{{$env.UPLOAD_NOTIFY_EMAIL}}"
+        ],
+        "subject": "Neue Posterbestellung auf der Website",
+        "type": "markdown",
+        "body": "Jemand hat auf der Website ein Poster bestellt.\n\nAdresse ansehen und nach der Lieferung auf «Geliefert» setzen:\n{{$env.PUBLIC_URL}}/admin/content/poster_orders/{{$trigger.key}}"
+      },
+      "resolve": null,
+      "reject": null,
+      "flow": "5d0c1f7e-3b0a-4f0e-9a53-8c1c6f0a2b71"
     },
     {
       "id": "01808f4e-901f-4a57-a2e7-97b1514bbc89",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientKey, createRateLimiter } from "./rateLimit";
+import { clientIp, clientKey, createRateLimiter } from "./rateLimit";
 
 describe("createRateLimiter", () => {
   it("allows up to the limit per key within the window", () => {
@@ -79,5 +79,17 @@ describe("clientKey", () => {
   it("leaves IPv4 and unknown values unchanged", () => {
     expect(clientKey("192.0.2.1")).toBe("192.0.2.1");
     expect(clientKey("unknown")).toBe("unknown");
+  });
+});
+
+describe("clientIp", () => {
+  it("prefers X-Real-IP, which nginx sets", () => {
+    expect(clientIp(new Headers({ "x-real-ip": "192.0.2.1", "x-forwarded-for": "198.51.100.7" }))).toBe("192.0.2.1");
+  });
+  it("falls back to the first X-Forwarded-For address", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": "198.51.100.7, 10.0.0.1" }))).toBe("198.51.100.7");
+  });
+  it("is 'unknown' without proxy headers", () => {
+    expect(clientIp(new Headers())).toBe("unknown");
   });
 });

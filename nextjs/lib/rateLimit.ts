@@ -71,3 +71,8 @@ export function clientKey(ip: string): string {
     .map((g) => g.replace(/^0+(?=.)/, ""))
     .join(":");
 }
+
+/** Rate limiting key of a request. nginx sets X-Real-IP; X-Forwarded-For is the fallback for other proxies. */
+export function clientIp(headers: Headers): string {
+  return clientKey(headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown");
+}

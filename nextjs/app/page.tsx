@@ -9,6 +9,7 @@ import DiesUndDas from "./DiesUndDas";
 import FaqSlideshow from "./FaqSlideshow";
 import FlyerImage from "./FlyerImage";
 import LiveMap from "./LiveMap";
+import PosterTeaser from "./PosterTeaser";
 import RideCard from "./RideCard";
 import RuleSlideshow from "./RuleSlideshow";
 import SiteChrome from "./SiteChrome";
@@ -64,6 +65,8 @@ export default async function Home() {
             )}
           </LiveMap>
         </section>
+
+        <PosterTeaser />
 
         <section id="rides" className={styles.rides} aria-labelledby="rides-title">
           <div className={styles.sectionHeader}>
