@@ -16,7 +16,7 @@ export default function Flyern() {
           Papierstreifen an Lenker und Rahmen von parkierten Velos.
         </p>
         <ol>
-          <li>Druckvorlage unten herunterladen und auf A4 drucken.</li>
+          <li>Eine Druckvorlage unten herunterladen und auf A4 drucken.</li>
           <li>Die Streifen ausschneiden.</li>
           <li>
             Einen Tacker schnappen – am besten einen klammerlosen, dann
@@ -34,6 +34,13 @@ export default function Flyern() {
             download="critical-mass-bern-tacker-streifen-a4.jpg"
           >
             Vorlage herunterladen
+          </a>
+          <a
+            className={styles.buttonSecondary}
+            href="/flyer/tacker-streifen-farbig-a4.pdf"
+            download="critical-mass-bern-tacker-streifen-farbig-a4.pdf"
+          >
+            Vorlage farbig
           </a>
         </div>
       </section>
