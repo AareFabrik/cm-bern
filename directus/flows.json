@@ -263,7 +263,7 @@
         ],
         "subject": "Danke für deine Posterbestellung",
         "type": "markdown",
-        "body": "Hallo!\n\nDanke für deine Posterbestellung ({{$trigger.payload.quantity}} Stück).\n\nWir liefern die Poster um Neujahr mit dem Velo in Bern aus. Wohnst du weiter weg? Dann melden wir uns bei dir.\n\nHast du eine Frage, oder hast du gar nichts bestellt? Schreib uns eine E-Mail an hallo-velo@cm-bern.ch\n\nBis bald auf der Strasse!\n\nCritical Mass Bern Fanpage"
+        "body": "Hallo!\n\nDanke für deine Posterbestellung ({{$trigger.payload.quantity}} Stück).\n\nWir liefern die Poster um Neujahr mit dem Velo in Bern aus. Wohnst du weiter weg? Dann melden wir uns bei dir.\n\nHast du eine Frage, oder hast du gar nichts bestellt? Schreib uns eine E-Mail an hallo-velo@cm-bern.ch\n\nBis bald auf dem Velo!\n\nCritical Mass Bern Fanpage"
       },
       "resolve": null,
       "reject": null,
