@@ -33,11 +33,11 @@ export default function WerdeKreativ() {
         <div className={styles.actions}>
           <a
             className={styles.button}
-            href="https://t.me/CM_DiesUndDas"
+            href="https://t.me/+22KY1kJclE04Zjg0"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Chat «CM Dies+Das»
+            Chat «CM Bern»
           </a>
         </div>
       </section>
