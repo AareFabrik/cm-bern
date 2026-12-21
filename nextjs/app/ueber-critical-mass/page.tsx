@@ -108,6 +108,30 @@ export default function UeberCriticalMassPage() {
           </p>
         </section>
 
+        <section className={styles.section} aria-labelledby="xerokratie">
+          <h2 id="xerokratie">Xerokratie</h2>
+          <p>
+            Wie funktioniert etwas, das niemand leitet? Die frühe Critical Mass in San Francisco hatte
+            dafür ein Wort: <strong>Xerokratie</strong> – die «Herrschaft des Kopierers». Statt
+            Sitzungen, Vorstand und Abstimmungen gilt: Wer eine Idee hat, schreibt sie auf, kopiert sie
+            und verteilt sie an der nächsten CM. Was anderen gefällt, wird weiterkopiert und setzt sich
+            durch, was nicht ankommt, verschwindet wieder.
+          </p>
+          <p>
+            So bekommt jede*r eine Stimme, und keine Gruppe kann die Critical Mass für sich vereinnahmen.
+            Jeder Flyer, jede Zeichnung und jeder Text, den du an einer CM verteilst, ist ein Stück
+            gelebte Xerokratie.
+          </p>
+          <p>
+            Ganz in diesem Geist entsteht das Fanzine{" "}
+            <a href="https://velorution.ch/projekt/xerosoph-in" target="_blank" rel="noopener noreferrer">
+              Xerosoph*in
+            </a>
+            : ein gedrucktes Magazin, dessen Beiträge xerokratisch zusammenkommen – du kannst es lesen,
+            weitergeben oder selbst etwas dafür schreiben.
+          </p>
+        </section>
+
         <section className={styles.section} aria-labelledby="mitmachen">
           <h2 id="mitmachen">Mach mit!</h2>
           <p>
