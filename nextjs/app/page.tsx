@@ -14,6 +14,7 @@ import RideCard from "./RideCard";
 import RuleSlideshow from "./RuleSlideshow";
 import SiteChrome from "./SiteChrome";
 import WerdeAktiv from "./WerdeAktiv";
+import aktivStyles from "./werde-aktiv/aktiv.module.css";
 import styles from "./page.module.css";
 import rideStyles from "./rides.module.css";
 
@@ -101,6 +102,15 @@ export default async function Home() {
             oder was sonst Räder hat mit und roll mit! Alle sind eingeladen, und niemand
             hat das Sagen.
           </p>
+          <Link href="/ueber-critical-mass" className={aktivStyles.more}>
+            <span className={aktivStyles.moreText}>
+              <span className={aktivStyles.moreTitle}>Was ist die Critical Mass?</span>
+              <span className={aktivStyles.moreTeaser}>Idee, Ablauf und Geschichte – von San Francisco bis Bern.</span>
+            </span>
+            <span className={aktivStyles.moreArrow} aria-hidden>
+              →
+            </span>
+          </Link>
           <RuleSlideshow />
         </section>
 
