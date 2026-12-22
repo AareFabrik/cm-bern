@@ -10,7 +10,7 @@
       "trigger": "schedule",
       "accountability": "all",
       "options": {
-        "cron": "*/15 * * * * *"
+        "cron": "*/30 * * * * *"
       },
       "operation": "fca8fdd0-17d2-40b1-879d-83c3d0b4b565"
     },
